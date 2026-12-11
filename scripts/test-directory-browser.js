@@ -223,7 +223,7 @@ async function inspectAndVisit(page,index,action,receipts,entry) {
   assert.equal(await page.locator('#scene-container canvas').count(),1,'Back produces exactly one live renderer');
   assert.equal(await page.evaluate(()=>window.arcadeTest.controller.active),false);
 }
-function playControl(page,index){return page.locator(index===0?'#cabinet-hotspots [data-action="start"]':'#cabinet-play');}
+function playControl(page){return page.locator('#cabinet-play');}
 function gameDestination(base,index){const url=new URL(base);if(index===0)url.searchParams.set('track','banked-shakedown');return url.href;}
 async function assertPopup(page,locator) {
   const destination=await locator.getAttribute('href'),promise=page.waitForEvent('popup');await locator.click();const popup=await promise;

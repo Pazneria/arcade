@@ -10,7 +10,7 @@ The source room spans x=-3.6…3.6 and z=-11…0 metres; its token/prize alcove 
 
 | Catalog index | Game | Scene placement | Published launch | Guide |
 | --- | --- | --- | --- | --- |
-| 0 | RaceGPT | Left Volt-Tek at z=-3.65 | [/racegpt/](https://pazneria.github.io/racegpt/) | [/racegpt/wiki/](https://pazneria.github.io/racegpt/wiki/) |
+| 0 | RaceGPT Riviera | Left Volt-Tek at z=-3.65 | [/racegpt/](https://pazneria.github.io/racegpt/) | [/racegpt/wiki/](https://pazneria.github.io/racegpt/wiki/) |
 | 1 | OSRS Clone | Left Volt-Tek at z=-4.92 | [/osrs-clone/](https://pazneria.github.io/osrs-clone/) | [/osrs-clone-codex/wiki/](https://pazneria.github.io/osrs-clone-codex/wiki/) |
 | 2 | The Rain Post | Right Wavecrest at z=-6.10 | [/the-rain-post/](https://pazneria.github.io/the-rain-post/) | [/the-rain-post/wiki/](https://pazneria.github.io/the-rain-post/wiki/) |
 | 3 | Ghost Signal | Right Wavecrest at z=-7.55 | Coming soon | — |
@@ -28,7 +28,7 @@ The scene opens directly after preparation, with keyboard movement ready. WASD/a
 
 The initial loading cover uses the Starlite token and four stage segments. Labels reflect actual engine import, scene construction, graphics preparation and first-frame readiness. Each stage yields paint opportunities before synchronous preparation. There are no simulated percentages. The cover fades for 180 ms after the first successful render; reduced motion hides it immediately. Error states keep game links and a Retry loading button available. Retry releases resources and reloads the page so failed module imports can be fetched again. Navigation cancels pending frame/timer work and covers the removed canvas. See [drop-in loading validation](docs/drop-in-loading-validation.md) for CPU and rendered evidence and its limits.
 
-Tap or click a visible machine, press E nearby, or choose Games and then View cabinet. Browse machines with the arrows. Choose Insert coin or press I for a free play. The camera moves to the physical register and follows a brass token into its slot. A reduced-motion setting uses a short stationary transition. Game preparation runs alongside the insertion. Escape cancels or returns to the floor. RaceGPT retains its course selection. Dead Circuit uses a second Start gesture to open its dedicated tab. The directory also offers direct game links and works without WebGL.
+Tap or click a visible machine, press E nearby, or choose Games and then View cabinet. Browse machines with the arrows. Choose Insert coin or press I for a free play. The camera moves to the physical register and follows a brass token into its slot. A reduced-motion setting uses a short stationary transition. Game preparation runs alongside the insertion. Escape cancels or returns to the floor. RaceGPT opens the same Riviera course selector as the directory and main site. Always launch the catalog URL unchanged. Riviera handles pause during a race. Escape on course select or the Arcade link returns to the aisle. The previous menu adapter and its art are historical fixtures only. Dead Circuit uses a second Start gesture to open its dedicated tab. The directory also offers direct game links and works without WebGL.
 
 The arcade starts muted. The speaker button opts into brief coin and selection effects for this visit. Games manage their own audio. The register, illuminated canopy and floor shaders live in assets/starlite-room.js. Camera, token timing, and sound cues live in assets/starlite-show.js.
 

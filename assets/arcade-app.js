@@ -1,15 +1,13 @@
-import {buildArcadeCatalog} from './arcade-catalog.js?v=rain-post-1';
+import {buildArcadeCatalog} from './arcade-catalog.js?v=riviera-1';
 import {createDeadCircuitWindow} from './dead-circuit-window.js?v=dc-field-20261101-1';
 import {readReturnState,writeReturnState,clearReturnState,navigateAfterDispose} from './arcade-navigation.js';
 import {createLoadingScreen} from './arcade-loading.js';
-import {createCabinetGame,placeCabinetScreen} from './arcade-cabinet.js';
+import {createCabinetGame,placeCabinetScreen} from './arcade-cabinet.js?v=riviera-1';
 import {screenProjection} from './arcade-screen-projection.js';
-import {createCabinetMenu} from './arcade-menu.js';
 import {createTokenEntry} from './token-entry/token-entry.js?v=starlite-2';
 import {createShow,createArcadeAudio} from './starlite-show.js?v=quiet-1';
 import {createCabinetSession} from './arcade-session.js';
 import {isCabinetMode,exitOnOutsidePress,canCaptureOnExit} from './arcade-interaction.js';
-import {createApprovedCabinetArt} from './cabinet-menu/approved-art.js';
 
 const $=id=>document.getElementById(id);
 const games=buildArcadeCatalog(location,window.ArcadeCodexLinks);
@@ -17,7 +15,7 @@ const controls=$('controls'),directory=$('mobile-fallback'),actions=$('cabinet-a
 const loading=createLoadingScreen({root:$('scene-loading'),status,steps:[...document.querySelectorAll('.loading-steps li')]});
 let controller=null,failed=false,mode='loading',selected=-1,loadPromise=null,generation=0,pending=null,pendingSceneFocus=false;
 let navigationObserver=null;
-let screenMap=null,cabinetMenu=null,approvedArt=null;
+let screenMap=null;
 let show=null,externalToken=null,credit=false;
 const audio=createArcadeAudio();
 const tokens=new Map();
@@ -60,11 +58,11 @@ function syncDeadCircuitStatus(phase=deadCircuitWindow.status){
   $('cabinet-lifecycle-status').hidden=phase==='idle';
   $('cabinet-lifecycle-status').textContent=phase==='blocked'?'Your browser blocked the new tab. Opening the game here.':open?'Dead Circuit is open in its own tab. Play returns to that run.':'';
 }
-const cabinetGame=createCabinetGame({host:$('game-frame'),onEscape:()=>returnToScene(),onMenu:returnToCabinetMenu,onState:showGameOpening});
+const cabinetGame=createCabinetGame({host:$('game-frame'),onEscape:()=>returnToScene(),onState:showGameOpening});
 const cabinetSession=createCabinetSession({game:cabinetGame,tokenFor:()=>{if(!tokens.has(selected)&&tokenFactories.has(selected))tokens.set(selected,tokenFactories.get(selected)());return tokens.get(selected);},
   onStart:()=>{showMode('inserting');focusCabinetCancel();startPresentation();},
-  onReady:attempt=>{controller?.stopPresentation?.();cabinetMenu?.ready(attempt.requestId);showMode('play');setGameExpanded(true);},
-  onError:(error,attempt)=>{cabinetMenu?.error(attempt.requestId,error);showMode('inspect');$('cabinet-lifecycle-status').hidden=false;$('cabinet-lifecycle-status').textContent='This game could not be opened. Try Start again, or return to the aisle.';updateRecovery('error');startPresentation();cabinetMenu?.enabled?cabinetMenu.focus():$('cabinet-play').focus();},
+  onReady:()=>{controller?.stopPresentation?.();showMode('play');setGameExpanded(true);},
+  onError:()=>{showMode('inspect');$('cabinet-lifecycle-status').hidden=false;$('cabinet-lifecycle-status').textContent='This game could not be opened. Try inserting a coin again, or return to the aisle.';updateRecovery('error');startPresentation();$('cabinet-play').focus();},
 });
 const handoff=window.pazneriaRoomHandoff;
 let freshHandoff=!!(handoff?.active&&handoff.room==='arcade'&&handoff.camera==='default-entry-v1'),handoffWait=null,handoffObserver=null;
@@ -83,9 +81,9 @@ function releaseNavigation() {navigationObserver?.disconnect();navigationObserve
 function setGameExpanded(expanded) {
   document.body.dataset.gameExpanded=String(expanded);
 }
-function focusCabinetCancel(){if(cabinetMenu?.enabled)cabinetMenu.focus();else $('cabinet-screen-back').focus({preventScroll:true});}
+function focusCabinetCancel(){$('cabinet-screen-back').focus({preventScroll:true});}
 function updateRecovery(phase=cabinetGame.phase) {
-  const recovery=!cabinetMenu?.enabled&&['inspect','inserting'].includes(mode)&&['delayed','error'].includes(phase);
+  const recovery=['inspect','inserting'].includes(mode)&&['delayed','error'].includes(phase);
   $('cabinet-recovery').hidden=!recovery;$('game-retry').hidden=!recovery;
 }
 function showGameOpening(phase) {
@@ -110,7 +108,6 @@ function startPresentation(){
   let repaint=true;
   controller?.present?.((dt,time)=>{
     const moving=show?.advance(dt);
-    cabinetMenu?.update(dt,time);
     const token=tokens.get(selected),changed=token?.update(dt);
     if(mode==='inserting'){
       const waiting=cabinetGame.phase==='delayed';
@@ -122,8 +119,7 @@ function startPresentation(){
     repaint=false;return !!draw;
   });
 }
-function cancelLaunch(){cabinetSession.cancel();if(mode==='inserting'){showMode('inspect');startPresentation();cabinetMenu?.focus();}}
-function returnToCabinetMenu(){if(!controller)return;cabinetMenu?.cancel();controller.pause();show?.focus(selected,true);showMode('inspect');cabinetMenu?.focus();startPresentation();}
+function cancelLaunch(){cabinetSession.cancel();if(mode==='inserting'){showMode('inspect');startPresentation();$('cabinet-play').focus();}}
 function syncHandoff() {
   const covered=!!(handoff?.active&&handoff.room==='arcade');
   handoffTargets.forEach(element=>{element.inert=covered||(element===$('site-nav')&&element.hidden);});
@@ -166,7 +162,7 @@ function openDirectory() {
   updateNavigationInset();window.scrollTo(0,0);$('directory-title').tabIndex=-1;$('directory-title').focus({preventScroll:true});
 }
 function releasePending() {const owned=pending;pending=null;owned?.world?.dispose();owned?.renderer.dispose();owned?.renderer.forceContextLoss();}
-function dispose({leaving=false}={}) {cancelExternal();show?.reset();show=null;if(leaving)releaseNavigation();generation++;pendingSceneFocus=false;cabinetSession.cancel();cabinetMenu?.dispose();cabinetMenu=null;tokens.forEach(token=>token.dispose());tokens.clear();tokenFactories.clear();cancelHandoff();loading.cancel();controller?.dispose();controller=null;releasePending();loadPromise=null;}
+function dispose({leaving=false}={}) {cancelExternal();show?.reset();show=null;if(leaving)releaseNavigation();generation++;pendingSceneFocus=false;cabinetSession.cancel();tokens.forEach(token=>token.dispose());tokens.clear();tokenFactories.clear();cancelHandoff();loading.cancel();controller?.dispose();controller=null;releasePending();loadPromise=null;}
 async function navigate(url,index=null) {
   if(index!==null)save(index);else clearReturnState(storage());
   loading.begin();status.textContent='Leaving Arcade';showMode('loading');
@@ -177,7 +173,7 @@ function inspect(index,focus=true,{approach=true}={}) {
   cabinetSession.cancel();
   cancelExternal();if(focus)audio.choose();
   selected=(index+games.length)%games.length;const game=games[selected];show?.focus(selected,approach);controller.focusGame(selected,{approach});if(!controller)return;showMode('inspect');
-  $('cabinet-title').textContent=game.name;$('cabinet-description').textContent=game.description;$('coming-soon').hidden=!game.comingSoon;
+  $('cabinet-title').textContent=game.title||game.name;$('cabinet-description').textContent=game.description;$('coming-soon').hidden=!game.comingSoon;
   actions.dataset.game=game.id||'';
   $('screen-art').style.backgroundImage='url("'+game.thumbnail+'")';
   $('cabinet-play').textContent='Play';
@@ -193,19 +189,17 @@ function inspect(index,focus=true,{approach=true}={}) {
   for(const [id,url,label] of [['cabinet-play',game.comingSoon?null:game.url,`Play ${game.name}`],['cabinet-guide',game.guideUrl,`Open ${game.name} guide`]]) {
     const link=$(id);link.hidden=!url;link.setAttribute('aria-label',label);if(url)link.href=url;else link.removeAttribute('href');
   }
-  cabinetMenu?.mount(game);actions.dataset.craftMenu=String(!!cabinetMenu?.enabled);cabinetMenu?.update(0,0);updateRecovery();startPresentation();
+  updateRecovery();startPresentation();
   if(game.id==='dead-circuit'){syncDeadCircuitStatus();$('cabinet-description').textContent='A town gone quiet. A horde closing in. Keep moving, build your kit, and outlast the streets.';}
-  if(focus){if(cabinetMenu?.enabled)cabinetMenu.focus();else (game.comingSoon?$('cabinet-screen-back'):$('cabinet-play')).focus();}
+  if(focus){(game.comingSoon?$('cabinet-screen-back'):$('cabinet-play')).focus();}
 }
-function playCabinet(selection=null,attempt=null) {
+function playCabinet() {
   if(!controller||mode!=='inspect'||games[selected]?.comingSoon)return;
   audio.arm();
-  if(cabinetMenu?.enabled&&!attempt){cabinetMenu.start();return;}
   controller.pause();save(selected);const game=games[selected];
   if(game.id==='dead-circuit'){launchExternal(game);return;}
-  const launch=selection&&game.name==='RaceGPT'?{...game,url:cabinetMenu.launchUrl(game.url,selection),nativeBridge:'racegpt-v1'}:game;
-  $('game-full-page').href=launch.url;$('game-full-page').setAttribute('aria-label',`Open ${game.name} full page`);
-  cabinetSession.start(launch,{signal:attempt?.signal,requestId:attempt?.id});
+  $('game-full-page').href=game.url;$('game-full-page').setAttribute('aria-label',`Open ${game.name} full page`);
+  cabinetSession.start(game);
 }
 function showFailure() {failed=true;dispose();loading.hide();showMode('directory');$('return-to-3d').hidden=true;$('retry-loading').hidden=false;$('directory-message').textContent='The 3D arcade is unavailable. Retry loading or choose a game below.';}
 async function initialize() {
@@ -215,8 +209,7 @@ async function initialize() {
     loading.begin();
     try {
       if(!await loading.stage(0,'Loading engine')||token!==generation)return null;
-      approvedArt??=createApprovedCabinetArt();
-      const [THREE,{createArcadeScene},{createArcadeController}]=await Promise.all([import('./vendor/three.module.js'),import('./arcade-scene.js?v=starlite-2'),import('./arcade-controller.js?v=starlite-2'),approvedArt.ready]);
+      const [THREE,{createArcadeScene},{createArcadeController}]=await Promise.all([import('./vendor/three.module.js'),import('./arcade-scene.js?v=starlite-2'),import('./arcade-controller.js?v=starlite-2')]);
       if(token!==generation)return null;
       if(!await loading.stage(1,'Building scene')||token!==generation)return null;
       const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance',stencil:false});pending={renderer,world:null};
@@ -235,7 +228,6 @@ async function initialize() {
       });
 
       for(const anchor of world.anchors||[])if(anchor.kind==='game'&&anchor.tokenMount)tokenFactories.set(anchor.gameIndex,()=>show.token(anchor));
-      cabinetMenu=createCabinetMenu({canvas:$('cabinet-display'),hotspots:$('cabinet-hotspots'),native:$('cabinet-native'),onStart:playCabinet,onBack:returnToScene,onCancel:cancelLaunch,art:approvedArt});
       if(!await loading.stage(3,'Opening Arcade')||token!==generation)return null;
       $('return-to-3d').hidden=false;$('retry-loading').hidden=true;
       if(defaultEntry){
@@ -261,7 +253,7 @@ function startExplore(focus=false,{capture=false,freeLook}={}) {
 }
 function returnToScene(event) {
   cancelExternal();show?.reset();
-  cabinetSession.cancel();cabinetMenu?.cancel();
+  cabinetSession.cancel();
   if(controller){
     controller.returnToAisle?.();
     if(controller){
@@ -282,7 +274,7 @@ for(const [index,game] of games.entries()) {
   if(game.comingSoon){const label=document.createElement('span');label.textContent='Coming soon';links.append(label);}card.append(title,description,links);$('fallback-grid').append(card);
 }
 function deckSwitch(open){
-  if(mode==='inspect'||mode==='inserting'){show?.reset();controller?.returnToAisle();cabinetMenu?.cancel()}
+  if(mode==='inspect'||mode==='inserting'){show?.reset();controller?.returnToAisle()}
   open();
 }
 $('deck-games').addEventListener('click',()=>deckSwitch(openDirectory));
@@ -297,15 +289,13 @@ window.addEventListener('keydown',e=>{
   if(e.code==='KeyG'&&mode==='explore'){e.preventDefault();openDirectory()}
   if(mode!=='inspect')return;
   if(e.code==='KeyI'||(e.code==='Enter'&&e.target===document.body)){e.preventDefault();playCabinet()}
-  if(!cabinetMenu?.enabled&&['ArrowLeft','ArrowRight'].includes(e.code)){e.preventDefault();inspect(selected+(e.code==='ArrowRight'?1:-1))}
+  if(['ArrowLeft','ArrowRight'].includes(e.code)){e.preventDefault();inspect(selected+(e.code==='ArrowRight'?1:-1))}
 });
 $('open-games').addEventListener('click',openDirectory);$('controls-games').addEventListener('click',openDirectory);$('open-controls').addEventListener('click',showHelp);$('close-controls').addEventListener('click',returnToScene);
 $('return-to-3d').addEventListener('click',returnToScene);$('retry-loading').addEventListener('click',()=>{loading.begin();status.textContent='Retrying Arcade';showMode('loading');dispose({leaving:true});location.reload();});
 $('cabinet-screen-back').addEventListener('click',returnToScene);
 $('game-retry').addEventListener('click',()=>{if(mode==='inserting'&&cabinetGame.phase==='delayed')cancelLaunch();if(mode==='inspect')playCabinet();});
 $('cabinet-play').addEventListener('click',e=>{if(e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();playCabinet();});
-actions.addEventListener('pointermove',e=>{if(!cabinetMenu?.enabled||!['inspect','inserting'].includes(mode))return;const point=screenMap?.uv(e.clientX,e.clientY);if(point)cabinetMenu.pointer({...point,type:'move'});});
-actions.addEventListener('pointerleave',()=>cabinetMenu?.pointer({u:0,v:0,type:'leave'}));
 document.addEventListener('pointerdown',event=>exitOnOutsidePress(event,{
   interacting:!!controller&&isCabinetMode(mode),
   contains:e=>$('deck').contains?.(e.target)||actions.contains?.(e.target)||$('cabinet-game').contains?.(e.target)||!!screenMap?.uv(e.clientX,e.clientY)||!!controller?.containsCabinet?.(e.clientX,e.clientY),
@@ -317,7 +307,7 @@ for(const [id,direction] of [['touch-forward',1],['touch-backward',-1]]) {
   const button=$(id);button.addEventListener('pointerdown',e=>{if(!controller||mode!=='explore')return;e.preventDefault();button.setPointerCapture(e.pointerId);controller.setTouchMove(direction);});
   for(const event of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(event,()=>controller?.setTouchMove(0));
 }
-window.addEventListener('keydown',e=>{if(e.code==='Escape'&&['loading','inspect','inserting','play','help'].includes(mode)){e.preventDefault();if(!e.repeat){if(mode==='loading')showHelp();else returnToScene(e);}}else if(['inspect','inserting'].includes(mode)&&actions.contains?.(e.target))cabinetMenu?.key(e);});window.addEventListener('pagehide',()=>dispose({leaving:true}));
+window.addEventListener('keydown',e=>{if(e.code==='Escape'&&['loading','inspect','inserting','play','help'].includes(mode)){e.preventDefault();if(!e.repeat){if(mode==='loading')showHelp();else returnToScene(e);}}});window.addEventListener('pagehide',()=>dispose({leaving:true}));
 window.addEventListener('pageshow',e=>{if(e.persisted){observeNavigation();failed=false;showMode('loading');initialize();}});
 function resumeVisible() {if(mode==='paused'&&!document.hidden&&document.hasFocus())startExplore();}
 window.addEventListener('focus',()=>{resumeVisible();if(mode==='inspect')startPresentation();});document.addEventListener('visibilitychange',()=>{if(document.hidden&&['play','inserting'].includes(mode))returnToScene();else if(!document.hidden&&mode==='inspect')startPresentation();resumeVisible();});

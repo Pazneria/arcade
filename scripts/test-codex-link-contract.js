@@ -46,7 +46,7 @@ async function run() {
     ['ghost-signal', 'Ghost Signal'], ['night-courier', 'Night Courier'], ['rebound-relay', 'Rebound Relay'], ['dead-circuit', 'Dead Circuit'],
   ], 'All seven cabinet identities and their stored-index order stay intact');
   assert.deepEqual(games.map(({ description }) => description), [
-    'Run clean test-track time attacks, chase model ghosts, and try to beat the benchmark board.',
+    'Chase a ghost across three coastal courses or race up to three friends in Riviera.',
     'Step into a nostalgic low-poly grind with skilling, inventory flow, and classic MMO vibes.',
     'An envelope full of dust sends Pip after the missing rain. Lead a party of four in turn-based battles. Tab opens the menu, X goes back.',
     'Tune into other realities and banish glitches in a haunted synthwave control room.',
@@ -55,7 +55,7 @@ async function run() {
     'Hold out in Sonoma Plaza. Fight the horde, build your kit, and survive ten minutes. Desktop keyboard and mouse.',
   ]);
   assert.deepEqual(games.map(({ thumbnail }) => thumbnail), [
-    './assets/cabinet-screens/racegpt-title.webp', './assets/cabinet-screens/osrs-clone-title.webp',
+    'https://pazneria.github.io/racegpt/solaro/riviera.webp', './assets/cabinet-screens/osrs-clone-title.webp',
     './assets/cabinet-screens/the-rain-post-title.webp', './assets/cabinet-screens/ghost-signal-title.webp',
     './assets/cabinet-screens/night-courier-title.webp', './assets/cabinet-screens/rebound-relay-title.webp',
     './assets/cabinet-screens/dead-circuit-title.svg',
