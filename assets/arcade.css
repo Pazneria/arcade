@@ -41,14 +41,6 @@ body[data-mode="play"][data-game-expanded="true"] #cabinet-game {left:16px!impor
 #cabinet-actions[data-screen-projected="true"] {border-radius:8px;container-type:normal;overflow:hidden;backface-visibility:hidden}
 #cabinet-menu {position:relative}
 #cabinet-actions[data-screen-projected="true"] #cabinet-menu {padding:0;overflow:hidden}
-#cabinet-display,#cabinet-hotspots {position:absolute;inset:0;width:100%;height:100%;display:block}
-#cabinet-hotspots {pointer-events:none}
-#cabinet-hotspots .cabinet-hotspot {position:absolute;pointer-events:auto;color:transparent;background:transparent;border:0;border-radius:0;padding:0;min-height:0;min-width:0;cursor:pointer;font-size:1px}
-#cabinet-hotspots .cabinet-hotspot:hover {background:#ffffff08}
-#cabinet-hotspots .cabinet-hotspot:focus-visible {outline:5px solid #f8f1cf;outline-offset:-6px;box-shadow:inset 0 0 0 10px #132b35}
-#cabinet-actions[data-craft-menu="true"] .cabinet-hotspot:focus-visible {outline:3px solid #f0dfbb;outline-offset:-8px;box-shadow:none}
-#cabinet-actions[data-craft-menu="true"] .cabinet-hotspot:hover {background:#d9a65e08}
-#cabinet-actions[data-craft-menu="true"] {border-radius:0;background:#190f19}
 #cabinet-native {height:100%;padding:46px 48px;color:#f1ebda;background:linear-gradient(140deg,#172c36,#101820 65%);display:flex;flex-direction:column;justify-content:center}
 #cabinet-actions[data-screen-projected="true"] #cabinet-native h2 {font-size:66px;line-height:1.05;margin:0 0 26px;letter-spacing:-.025em}
 #cabinet-actions[data-screen-projected="true"] #cabinet-native p {font-size:29px;line-height:1.35;color:#a9c0c5;margin:0 0 16px}
@@ -60,5 +52,4 @@ body[data-mode="play"][data-game-expanded="true"] #cabinet-game {left:16px!impor
 body[data-mode="inserting"] #cabinet-game {visibility:hidden;pointer-events:none}
 .cabinet-lifecycle-status {position:absolute;left:48px;right:48px;bottom:32px;margin:0;color:#e8e1cd;font-size:25px;line-height:1.3;pointer-events:none}
 #cabinet-recovery {position:absolute;left:48px;right:48px;bottom:100px}
-#cabinet-actions[data-craft-menu="true"] .cabinet-lifecycle-status {width:1px;height:1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(max-width:767px) {body[data-mode="play"][data-game-expanded="true"] #cabinet-game {left:8px!important;top:8px!important;width:calc(100% - 16px)!important;height:calc(100dvh - 16px)!important}}

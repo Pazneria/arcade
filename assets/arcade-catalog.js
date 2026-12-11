@@ -30,10 +30,11 @@ export function buildArcadeCatalog(location, codexLinks = null) {
     {
       id: 'racegpt',
       name: 'RaceGPT',
-      description: 'Run clean test-track time attacks, chase model ghosts, and try to beat the benchmark board.',
+      title: 'RaceGPT Riviera',
+      description: 'Chase a ghost across three coastal courses or race up to three friends in Riviera.',
       url: resolveGameUrl(5178, '/racegpt/'),
       guideUrl: `${publishedSiteOrigin}/racegpt/wiki/`,
-      thumbnail: './assets/cabinet-screens/racegpt-title.webp',
+      thumbnail: `${publishedSiteOrigin}/racegpt/solaro/riviera.webp`,
     },
     {
       id: 'osrs-clone',

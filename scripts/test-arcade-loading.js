@@ -59,7 +59,7 @@ async function run(){
     for(const match of html.matchAll(/\bid="([^"]+)"/g))nodes.set(match[1],new Surface());
     const get=id=>nodes.get(id),stats={engines:0,renderers:0,worlds:0,compiles:0,controllers:0,resumes:0,captures:0,worldDisposals:0,rendererDisposals:0,contextLosses:0,controllerDisposals:0,reloads:0,navigations:[],stages:[],handoffReady:0,handoffFails:0,restoredCabinets:0};
     get('site-nav').hidden=true;get('site-nav').inert=true;
-    get('cabinet-actions').append(get('cabinet-native'),get('cabinet-hotspots'),get('cabinet-display'),get('cabinet-recovery'),get('cabinet-lifecycle-status'));
+    get('cabinet-actions').append(get('cabinet-native'),get('cabinet-recovery'),get('cabinet-lifecycle-status'));
     get('cabinet-native').append(get('cabinet-play'),get('cabinet-screen-back'),get('cabinet-guide'));
     get('cabinet-recovery').append(get('game-retry'),get('game-full-page'));
     get('cabinet-game').append(get('game-frame'),get('game-opening'));
@@ -86,8 +86,7 @@ async function run(){
     const context={window:win,document:doc,location,sessionStorage:storage,innerWidth:1280,matchMedia:()=>({matches:false}),console:{warn(){}},
       createDeadCircuitWindow:()=>({active:false}),buildArcadeCatalog:catalog.buildArcadeCatalog,...navigation,
       createCabinetGame:options=>createCabinetGame({...options,document:doc},q.options),placeCabinetScreen,createCabinetSession,screenProjection,...interaction,
-      createCabinetMenu:()=>({enabled:false,mount(){},update(){},dispose(){},cancel(){},focus(){},ready(){},error(){}}),createTokenEntry:()=>{throw Error('Fixture has no token geometry');},
-      createApprovedCabinetArt:()=>({ready:failure==='art'?Promise.reject(Error('Missing approved artwork')):Promise.resolve()}),
+      createTokenEntry:()=>{throw Error('Fixture has no token geometry');},
       createLoadingScreen:elements=>createLoadingScreen(elements,q.options),
       __loadEngine:()=>{stats.engines++;if(failure==='import')return Promise.reject(Error('Injected import failure'));return holdEngine?held:Promise.resolve(engine);},
       __createScene(renderer){assert.equal(get('load-status').textContent,'Building scene');stats.worlds++;let disposed=false;return {scene:{},camera:{},textures:[{}],dispose(){if(!disposed){stats.worldDisposals++;disposed=true;}}};},
@@ -112,7 +111,7 @@ async function run(){
   }
   {
     const h=harness();await h.ready();h.app.inspect(0);h.app.playCabinet();assert.match(h.get('game-load-message').textContent,/Opening RaceGPT/);assert.equal(h.get('game-opening').hidden,false);assert.equal(h.get('game-retry').hidden,true);
-    const opening=h.get('game-frame').children[0];assert.equal(h.doc.activeElement,h.get('cabinet-screen-back'),'Opening keeps keyboard escape on the physical screen');assert.equal(opening.inert,true);h.q.expire();assert.match(h.get('game-load-message').textContent,/taking longer/);assert.equal(h.get('game-retry').hidden,false);assert.equal(h.get('cabinet-recovery').hidden,false);assert.equal(h.get('site-nav').hidden,true);assert.equal(h.get('game-frame').attrs.get('aria-busy'),'true');
+    const opening=h.get('game-frame').children[0];assert.equal(opening.src,'https://pazneria.github.io/racegpt/');assert.equal(h.doc.activeElement,h.get('cabinet-screen-back'),'Opening keeps keyboard escape on the physical screen');assert.equal(opening.inert,true);h.q.expire();assert.match(h.get('game-load-message').textContent,/taking longer/);assert.equal(h.get('game-retry').hidden,false);assert.equal(h.get('cabinet-recovery').hidden,false);assert.equal(h.get('site-nav').hidden,true);assert.equal(h.get('game-frame').attrs.get('aria-busy'),'true');
     h.get('game-retry').emit('click');const retry=h.get('game-frame').children[0];assert.notEqual(retry,opening);assert.equal(opening.src,'about:blank');assert.equal(h.get('game-frame').children.length,1);assert.equal(retry.src,'https://pazneria.github.io/racegpt/');
     retry.emit('load');await h.q.flush();assert.equal(h.get('game-opening').hidden,true);assert.equal(h.get('game-frame').attrs.get('aria-busy'),'false');assert.equal(h.q.timers.size,0);assert.equal(h.doc.activeElement,retry);assert.equal(retry.inert,false);
     h.app.returnToScene();assert.equal(h.get('game-frame').children.length,0);assert.equal(h.get('game-opening').hidden,true);assert.equal(h.q.timers.size,0);assert.equal(h.app.state.controllerActive,true);
@@ -137,7 +136,7 @@ async function run(){
     await h.app.navigate('/');assert.equal(h.stats.navigations[0].destination,'/');assert.equal(h.stats.navigations[0].canvas,false);assert.equal(h.stats.navigations[0].frames,0);assert.equal(h.stats.navigations[0].timers,0);
     assert.equal(h.get('scene-loading').hidden,false,'Navigation covers the released canvas');assert.equal(h.stats.controllerDisposals,1);
   }
-  for(const failure of ['import','art','renderer','compile','first-render']){
+  for(const failure of ['import','renderer','compile','first-render']){
     const h=harness({failure});await h.ready();assert.equal(h.app.state.failed,true);assert.equal(h.app.state.mode,'directory');assert.equal(h.app.state.pending,false);assert.equal(h.app.state.hasController,false);
     assert.equal(h.get('retry-loading').hidden,false);assert.match(h.get('directory-message').textContent,/Retry/);assert.equal(h.q.frames.size,0);assert.equal(h.q.timers.size,0);
     if(['compile','first-render'].includes(failure)){assert.equal(h.stats.worldDisposals,1);assert.equal(h.stats.rendererDisposals,1);assert.equal(h.stats.contextLosses,1);}

@@ -92,7 +92,13 @@ async function actualGames(browser,output,receipt,observe){
       const frame=page.frames().find(f=>f.url().startsWith(site+'/'+name+'/'));assert(frame);await frame.waitForLoadState('domcontentloaded');
       const before=await frame.evaluate(()=>({title:document.title,qa:{...window.__arcadeGameQA},canvases:[...document.querySelectorAll('canvas')].map(c=>({width:c.width,height:c.height})),body:document.body.innerText.slice(0,2500)}));
       assert.deepEqual(before.qa.initialStorage,[],'Fresh ephemeral game profile has no real user saves');assert(before.canvases.length);
-      if(name==='racegpt')await frame.locator('#start-button').click();
+      if(name==='racegpt'){
+        assert.equal(frame.url(),site+'/racegpt/');
+        await frame.locator('#riviera #start').waitFor();
+        assert.equal(await frame.locator('#menuSound').getAttribute('aria-pressed'),'false');
+        await frame.locator('#start').click();
+        await frame.locator('#loader').waitFor({state:'hidden'});
+      }
       if(name==='rebound-relay')await frame.locator('#start').click();
       if(name==='osrs-clone'){
         if(await frame.locator('#player-entry-name').count())await frame.locator('#player-entry-name').fill('Arcade QA');
@@ -105,6 +111,10 @@ async function actualGames(browser,output,receipt,observe){
       await shot(page,output,name+'-playing');
       await page.evaluate(()=>{window.__qaRetiredGame=document.querySelector('#cabinet-game iframe').contentWindow.__arcadeGameQA;});
       await frame.locator('body').press('Escape');
+      if(name==='racegpt'){
+        await frame.locator('#leave').click();
+        await frame.locator('#garage .home').click();
+      }
       try{await page.waitForFunction(()=>window.arcadeTest.state.mode==='explore',{},{timeout:3000});}
       catch(error){receipt.failedEscape={name,parent:await page.evaluate(()=>({state:window.arcadeTest.state,focus:document.hasFocus(),active:document.activeElement?.tagName,lock:!!document.pointerLockElement})),qa:await frame.evaluate(()=>({...window.__arcadeGameQA,readyState:document.readyState})).catch(e=>e.message)};await shot(page,output,name+'-failed-escape');throw error;}
       assert.equal(await page.locator('#cabinet-game iframe').count(),0);
