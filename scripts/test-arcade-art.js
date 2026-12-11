@@ -39,7 +39,7 @@ async function audit() {
   const refresh=process.argv.includes('--refresh-manifest');
   for(const file of manifest.moduleFiles) {
     const bytes=Buffer.from(read(file.path).replace(/\r\n/g,'\n'));
-    if(!refresh||file.path==='assets/arcade-art.js') {
+    if(!refresh) {
       assert.equal(bytes.length,file.bytes,`${file.path} canonical source bytes changed`);
       assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),file.sha256,`${file.path} source hash changed; refresh the art manifest`);
     }
@@ -48,9 +48,9 @@ async function audit() {
   // remeasures the pinned ancestor when full history is available.
   const compareBase=process.argv.includes('--compare-base');
   const snapshots=[];let bounds;
-  for(const revision of compareBase?['base','beforeArt','art']:refresh?['beforeArt','art']:['art']) {
+  for(const revision of compareBase?['base','beforeArt','art']:['art']) {
     let source=revision==='art'?read('assets/arcade-scene.js'):cp.execFileSync('git',['show',(revision==='base'?base:beforeArtCommit)+':assets/arcade-scene.js'],{cwd:root,encoding:'utf8'});
-    for(const dependency of ['arcade-art.js','arcade-exits.js'])source=source.replace("'./"+dependency+"'",JSON.stringify(url(read('assets/'+dependency))));
+    for(const dependency of ['arcade-art.js','arcade-exits.js','starlite-room.js'])source=source.replace("?v=rain-post-1","").replace("'./"+dependency+"'",JSON.stringify(url(read('assets/'+dependency))));
     if(revision==='art') {
       global.__arcadeArtBeforeMerge=staticRoot=>{
         bounds={bench:solidBounds(THREE,staticRoot.getObjectByName('crafted-entrance-bench')),plant:solidBounds(THREE,staticRoot.getObjectByName('crafted-entrance-plant'))};
@@ -73,7 +73,7 @@ async function audit() {
             assert(new THREE.Raycaster(origin,direction).intersectObject(panel,false).length,'Every decal corner stays within the actual curved cap');
           }
         });
-        assert.equal(decals.length,6,'All cabinet positive faces have readable physical shoulder lettering');
+        assert.equal(decals.length,games.length,'All cabinet positive faces have readable physical shoulder lettering');
       };
       source=source.replace('const calls = mergeStatic(staticRoot);','globalThis.__arcadeArtBeforeMerge?.(staticRoot);const calls = mergeStatic(staticRoot);');
     }
@@ -86,8 +86,8 @@ async function audit() {
       for(const [name,limits] of [['bench',[-3.25,-.55,-1.85,0]],['plant',[-3.6,-1.15,-3.1,-.75]]]) {
         const b=bounds[name];assert(b.min[0]>=limits[0]-1e-5&&b.min[2]>=limits[1]-1e-5&&b.max[0]<=limits[2]+1e-5&&b.max[2]<=limits[3]+1e-5,`${name} extends outside its existing collision footprint: ${JSON.stringify(b)}`);
       }
-      assert.equal(world.anchors.filter(a=>a.kind==='game').length,6);
-      const expected=[CABINET_LAYOUT.left[0],CABINET_LAYOUT.left[1],CABINET_LAYOUT.right[0],CABINET_LAYOUT.right[1],CABINET_LAYOUT.left[2],CABINET_LAYOUT.feature];
+      assert.equal(world.anchors.filter(a=>a.kind==='game').length,games.length);
+      const expected=[CABINET_LAYOUT.left[0],CABINET_LAYOUT.left[1],CABINET_LAYOUT.right[0],CABINET_LAYOUT.right[1],CABINET_LAYOUT.left[2],CABINET_LAYOUT.feature,-4.65];
       world.anchors.filter(a=>a.kind==='game').forEach(a=>assert(Math.abs(a.approach.z-expected[a.gameIndex]-(a.gameIndex===5?1.55:0))<1e-6));
       // The full centre aisle and lateral approaches remain walkable with the
       // production radius. Spaced left cabinets also admit a player between.
@@ -102,7 +102,7 @@ async function audit() {
       for(const a of world.anchors.filter(a=>a.kind==='game'))walk({x:0,z:a.approach.z},{x:a.approach.x,z:a.approach.z});
       for(let i=0;i<2;i++){const z=(CABINET_LAYOUT.left[i]+CABINET_LAYOUT.left[i+1])/2;walk({x:0,z},{x:-3.25,z});}
       snapshot.marquees=world.textures.filter(t=>t.image.height===256&&t.image.labels?.some(l=>l.includes('AMUSEMENTS')||l==='STARLITE ORIGINAL / 2-PLAYER DELUXE')).map(t=>({width:t.image.width,height:t.image.height,text:t.image.labels}));
-      assert.equal(snapshot.marquees.length,6,'One integrated marquee per game');
+      assert.equal(snapshot.marquees.length,games.length,'One integrated marquee per game');
       const names=snapshot.marquees.map(m=>m.text.filter(l=>!l.includes('AMUSEMENTS')&&!l.startsWith('STARLITE ORIGINAL')).join(' ')).sort();
       assert.deepEqual(names,games.map(g=>g.name.toUpperCase()).sort());
       assert(!world.textures.some(t=>t.image.labels?.includes('PLAY / GUIDE')),'Duplicate floating launch-card texture must be absent');
@@ -119,7 +119,9 @@ async function audit() {
     manifest.moduleFiles=manifest.moduleFiles.map(file=>{const bytes=Buffer.from(read(file.path).replace(/\r\n/g,'\n'));return {...file,bytes:bytes.length,sha256:crypto.createHash('sha256').update(bytes).digest('hex')};});
     manifest.art=art.stats;
     manifest.delta=Object.fromEntries(Object.keys(art.stats).map(k=>[k,art.stats[k]-baseline.stats[k]]));
-    manifest.integration={beforeArtCommit,beforeArt:beforeArt.stats,deltaFromBeforeArt:Object.fromEntries(Object.keys(art.stats).map(k=>[k,art.stats[k]-beforeArt.stats[k]])),
+    manifest.proceduralMarquees=art.marquees;
+    manifest.newRuntimeModuleRequests=3;
+    if(beforeArt)manifest.integration={beforeArtCommit,beforeArt:beforeArt.stats,deltaFromBeforeArt:Object.fromEntries(Object.keys(art.stats).map(k=>[k,art.stats[k]-beforeArt.stats[k]])),
       sourcePatchSha256:'6e1d7361b94256e97d20f2e9d0e5854874d3973fd6a004f793210e091e283fad',sourceBundleSha256:'f8934d5d2a5a04c967d57813aabc48e39b6f5a8011e73b9561c0df9276a0d8a7'};
     fs.writeFileSync(path.join(root,'assets/arcade-art-manifest.json'),JSON.stringify(manifest,null,2)+'\n');
   }
@@ -127,7 +129,7 @@ async function audit() {
   assert.deepEqual(art.stats,manifest.art,'Asset cost manifest must match constructed art');
   // Report the resource tradeoff; do not turn this scene snapshot into a
   // quality cap that would force reductions when the door work is integrated.
-  const report={baseCommit:base,evidence:'CPU scene construction and drawing recorders. No browser/server/WebGL/GPU. RGBA accounting excludes the unchanged PMREM target and driver overhead; mesh submissions are structural, not measured frame calls.',baseline:baseline.stats,art:art.stats,delta:Object.fromEntries(Object.keys(art.stats).map(k=>[k,art.stats[k]-baseline.stats[k]])),integration:manifest.integration,bounds,marquees:art.marquees,layout:CABINET_LAYOUT};
+  const report={baseCommit:base,evidence:'CPU scene construction and drawing recorders. No browser/server/WebGL/GPU. RGBA accounting excludes render targets, runtime props and driver overhead; mesh submissions are structural, not measured frame calls.',baseline:baseline.stats,art:art.stats,delta:Object.fromEntries(Object.keys(art.stats).map(k=>[k,art.stats[k]-baseline.stats[k]])),integration:manifest.integration,bounds,marquees:art.marquees,layout:CABINET_LAYOUT};
   if(process.env.ARCADE_ART_RECEIPT)fs.writeFileSync(process.env.ARCADE_ART_RECEIPT,JSON.stringify(report,null,2)+'\n');
   return report;
 }

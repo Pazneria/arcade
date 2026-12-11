@@ -7,18 +7,28 @@
   "moduleFiles": [
     {
       "path": "assets/arcade-art.js",
-      "bytes": 11879,
-      "sha256": "49aa83634863208c6d9825b6cfe6cca14e4c583fa5d4090c2397ebf56dea11ae"
+      "bytes": 12210,
+      "sha256": "8f151fed6855d64c62834e611c2bb1cadb9b52c259a989a45ce60e47b1c327e0"
     },
     {
       "path": "assets/arcade-scene.js",
-      "bytes": 138192,
-      "sha256": "77ad8a5c10ac156db7c968e2ef65646507bc8b13be5882bbb01e232779dabae4"
+      "bytes": 137526,
+      "sha256": "c0ea7541c9b7002fd7e38ec7c43023df572afe5599c162fc0b4b3526bb46af3b"
+    },
+    {
+      "path": "assets/starlite-room.js",
+      "bytes": 14225,
+      "sha256": "e002c073824510ef6b6b0b105b2b53403a01fc84ddbbc452332f015eed63b05a"
+    },
+    {
+      "path": "assets/starlite-show.js",
+      "bytes": 7080,
+      "sha256": "1e7d77b946dd40bed8db9e0cbbf25551802634db5f169f6ea429d533c909d3c1"
     }
   ],
   "externalAssets": [],
   "fontDownloads": [],
-  "newRuntimeModuleRequests": 1,
+  "newRuntimeModuleRequests": 3,
   "proceduralMarquees": [
     {
       "width": 713,
@@ -41,7 +51,7 @@
       "width": 966,
       "height": 256,
       "text": [
-        "SWORD GUYS",
+        "THE RAIN POST",
         "WAVECREST AMUSEMENTS"
       ]
     },
@@ -70,6 +80,15 @@
         "COURIER",
         "VOLT-TEK AMUSEMENTS"
       ]
+    },
+    {
+      "width": 713,
+      "height": 256,
+      "text": [
+        "DEAD",
+        "CIRCUIT",
+        "VOLT-TEK AMUSEMENTS"
+      ]
     }
   ],
   "sideSignatures": {
@@ -79,7 +98,10 @@
       1024
     ],
     "newTextures": 6,
-    "positiveFaceCropDimensions": [512, 128],
+    "positiveFaceCropDimensions": [
+      512,
+      128
+    ],
     "description": "Frozen lettering painted into existing side-art canvases; six small shoulder crops correct positive-cap reversal in place, clipped to actual profiles. Original full illustrations and wear retained."
   },
   "lounge": {
@@ -141,28 +163,28 @@
     "colliders": 20
   },
   "art": {
-    "visibleMeshes": 184,
-    "triangles": 66514,
-    "materials": 162,
-    "staticMergeBuckets": 149,
-    "proceduralTextures": 78,
-    "rgbaBaseBytes": 94655488,
-    "rgbaWithMipBytes": 126195076,
-    "retainedRenderGeometryBytes": 6123048,
+    "visibleMeshes": 224,
+    "triangles": 73748,
+    "materials": 202,
+    "staticMergeBuckets": 187,
+    "proceduralTextures": 90,
+    "rgbaBaseBytes": 130652160,
+    "rgbaWithMipBytes": 174188824,
+    "retainedRenderGeometryBytes": 6782060,
     "lights": 11,
-    "colliders": 31
+    "colliders": 32
   },
   "delta": {
-    "visibleMeshes": 21,
-    "triangles": 3265,
-    "materials": 0,
-    "staticMergeBuckets": -3,
-    "proceduralTextures": -1,
-    "rgbaBaseBytes": -3288064,
-    "rgbaWithMipBytes": -4386056,
-    "retainedRenderGeometryBytes": 298332,
+    "visibleMeshes": 61,
+    "triangles": 10499,
+    "materials": 40,
+    "staticMergeBuckets": 35,
+    "proceduralTextures": 11,
+    "rgbaBaseBytes": 32708608,
+    "rgbaWithMipBytes": 43607692,
+    "retainedRenderGeometryBytes": 957344,
     "lights": 0,
-    "colliders": 11
+    "colliders": 12
   },
   "accountingLimits": "CPU scene construction and drawing recorders. No browser/server/WebGL/GPU. RGBA accounting excludes the unchanged PMREM target and driver overhead; mesh submissions are structural, not measured frame calls.",
   "isolatedArtReceipt": "docs/cabinet-art-isolated-receipt.json",

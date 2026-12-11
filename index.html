@@ -141,15 +141,46 @@
 })();
     </script>
     <meta name="theme-color" content="#111214">
-    <title>Jordan's Arcade</title>
+    <title>Starlite Arcade · Pazneria</title>
     <link rel="stylesheet" href="./assets/arcade.css"><link rel="stylesheet" href="./assets/dead-circuit-cabinet.css?v=dc-field-20261101-1">
+    <link rel="stylesheet" href="./assets/starlite.css">
     <script src="./codex-link-contract.js" defer></script>
-    <script type="module" src="./assets/arcade-app.js?v=rain-post-1"></script>
+    <script type="module" src="./assets/arcade-app.js?v=starlite-2"></script>
   </head>
   <body data-mode="loading">
     <main id="scene-container" aria-busy="true"></main>
+    <aside id="deck" hidden aria-label="Arcade controls">
+      <div class="shade" aria-hidden="true"></div>
+      <div class="deck-top">
+        <div class="deck-set">
+          <a class="aisle-link" href="/" aria-label="Exit to Pazneria"><span>‹</span> Exit</a>
+          <button class="machine-link" id="aisle" type="button"><span>‹</span> Back to floor</button>
+        </div>
+        <div class="deck-set">
+          <button id="sound" aria-label="Mute arcade sound" aria-pressed="false" type="button">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z" fill="currentColor"/><path class="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path class="muted" d="m16 9 6 6m-6 0 6-6"/></svg>
+          </button>
+          <button id="deck-help" type="button" aria-label="Controls">?</button>
+          <button id="deck-games" type="button"><svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M0 0h6v6H0zM10 0h6v6h-6zM0 10h6v6H0zM10 10h6v6h-6z"/></svg>Games</button>
+        </div>
+      </div>
+      <div class="legend">
+        <span class="free"><b class="coin-icon">★</b> Free play</span>
+        <span class="desk"><kbd>WASD</kbd> Move</span><span class="desk">Drag to look</span>
+        <span class="desk">Click a cabinet</span><span class="phone">Tap a cabinet</span>
+      </div>
+      <div id="machine-dock">
+        <button id="prev-machine" type="button" aria-label="Previous cabinet">‹</button>
+        <div class="station">
+          <span id="machine-name"></span>
+          <button id="coin-button" type="button"><b class="coin-icon" aria-hidden="true">★</b><span id="coin-label">Insert coin</span><kbd>↵</kbd></button>
+        </div>
+        <button id="next-machine" type="button" aria-label="Next cabinet">›</button>
+      </div>
+      <div id="coin-caption" role="status" aria-live="polite"></div>
+    </aside>
     <section id="scene-loading" class="scene-loading is-loading" aria-labelledby="loading-title">
-      <div class="loading-content"><h1 id="loading-title">Arcade</h1><ol class="loading-steps" aria-hidden="true"><li></li><li></li><li></li><li></li></ol><p id="load-status" role="status" aria-live="polite" aria-atomic="true">Loading engine</p></div>
+      <div class="loading-content"><div class="stamp" aria-hidden="true">★</div><h1 id="loading-title">Starlite <em>Arcade</em></h1><ol class="loading-steps" aria-hidden="true"><li></li><li></li><li></li><li></li></ol><p id="load-status" role="status" aria-live="polite" aria-atomic="true">Loading engine</p></div>
     </section>
     <nav id="site-nav" aria-label="Website navigation" hidden inert>
       <a href="/">Home / Exit</a><a href="/lab/lab-space/">Lab</a><a href="/library/">Library</a><a href="./versions/">Saved versions</a>
@@ -158,8 +189,8 @@
     <section id="controls" class="panel" aria-labelledby="controls-title" hidden>
       <h1 id="controls-title">Controls</h1>
       <p class="instructions">WASD / arrows to move · mouse to look · E or click to inspect<br>Shift to move faster · C to crouch · R to return to the entrance · Escape for controls</p>
-      <p class="touch-instructions">Hold to move · drag to look · tap a nearby cabinet</p>
-      <p class="instructions">Click a nearby cabinet to free the cursor and use its screen. Click outside the cabinet or press Escape to return to mouse look. A click can restore locked look when the browser permits; otherwise move the cursor in the scene.</p>
+      <p class="touch-instructions">Hold to move · drag to look · tap a cabinet and choose Insert coin. Tokens are free.</p>
+      <p class="instructions">Select a cabinet, then press Enter or choose Insert coin. Tokens are free and unlimited. Use the arrows below a cabinet to browse. Press Escape to return to the floor.</p>
       <p>Approach either exit to open it, then walk through to return Home. E/tap and Home / Exit also work.</p>
       <div class="actions"><button id="close-controls" type="button">Back to arcade</button><button id="controls-games" type="button">Browse games</button></div>
     </section>
@@ -168,8 +199,9 @@
       <canvas id="cabinet-display" width="992" height="1152" aria-hidden="true" hidden></canvas>
       <div id="cabinet-hotspots" aria-label="RaceGPT menu" hidden></div>
       <div id="cabinet-native">
+      <div id="screen-art" aria-hidden="true"></div>
       <h2 id="cabinet-title" aria-live="polite" aria-atomic="true"></h2><p id="cabinet-description"></p>
-      <div class="actions"><a id="cabinet-play" hidden>Play</a><span id="coming-soon" hidden>Coming soon</span><a id="cabinet-guide" hidden>Guide</a><button id="cabinet-screen-back" type="button">Back</button></div>
+      <div class="actions"><a id="cabinet-play" hidden>Insert coin</a><span id="coming-soon" hidden>Coming soon</span><a id="cabinet-guide" hidden>Guide</a><button id="cabinet-screen-back" type="button">Back</button></div>
       </div>
       <p id="cabinet-lifecycle-status" class="cabinet-lifecycle-status" role="status" aria-live="polite" aria-atomic="true" hidden></p>
       <div id="cabinet-recovery" class="actions" hidden><button id="game-retry" type="button" hidden>Try again</button><a id="game-full-page">Open full page</a></div>
@@ -183,6 +215,6 @@
     </section>
     <div id="target-hint" role="status" hidden></div><div id="reticle" aria-hidden="true" hidden>·</div>
     <div id="touch-controls" aria-label="Movement controls" hidden><button id="touch-forward" type="button" aria-label="Move forward">Forward</button><button id="touch-backward" type="button" aria-label="Move backward">Backward</button></div>
-    <noscript><section class="noscript"><h2>Available games</h2><p><a href="https://pazneria.github.io/racegpt/">RaceGPT</a> · <a href="https://pazneria.github.io/osrs-clone/">OSRS Clone</a> · <a href="https://pazneria.github.io/the-rain-post/">The Rain Post</a> · <a href="https://pazneria.github.io/rebound-relay/">Rebound Relay</a></p><p><a href="/">Home / Exit</a></p></section></noscript>
+    <noscript><section class="noscript"><h2>Available games</h2><p><a href="https://pazneria.github.io/racegpt/">RaceGPT</a> · <a href="https://pazneria.github.io/osrs-clone/">OSRS Clone</a> · <a href="https://pazneria.github.io/the-rain-post/">The Rain Post</a> · <a href="https://pazneria.github.io/rebound-relay/">Rebound Relay</a> · <a href="./dead-circuit/?map=sonoma">Dead Circuit</a></p><p><a href="/">Home / Exit</a></p></section></noscript>
   </body>
 </html>

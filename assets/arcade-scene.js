@@ -2,6 +2,7 @@
 // Authored source is preserved at its pinned Lab commit; this module is separate.
 import {createSlidingExits} from './arcade-exits.js';
 import { CABINET_LAYOUT, paintMarquee, paintSideSignature, buildLoungeProps } from './arcade-art.js?v=rain-post-1';
+import {dressRoom,fitRegister} from './starlite-room.js';
 export function createArcadeScene(THREE, renderer, games) {
 const titles = games.map(g => g.name.toUpperCase());
 const TAU = Math.PI * 2;
@@ -163,7 +164,7 @@ function mergeStatic(root) {
 
 
 const geometryCache = new Map(), textureCache = new Map();
-let environmentTarget, disposed = false;
+let decor,environmentTarget, disposed = false;
 const anchors = [], targetMeshes = [];
 const cabinetScreens = new WeakMap();
 const cabinetCoinDoors = new WeakMap();
@@ -196,7 +197,7 @@ function addGameAnchor(object, gameIndex) {
   // CPU-only bound includes marquee/controls and adds no mesh or GPU resource.
   anchor.interactionBounds=new THREE.Box3().setFromObject(object);
   const coin=cabinetCoinDoors.get(object);
-  if(coin)anchor.tokenMount={parent:coin,position:[-.065,.085,.033],rotation:[0,0,0]};
+  if(coin)anchor.tokenMount={parent:coin,position:[-.076,.027,.048],rotation:[0,0,0]};
   const surface=cabinetScreens.get(object);
   if(surface) {
     const {frame,width,height,cy,z}=surface;frame.updateMatrixWorld(true);
@@ -217,7 +218,7 @@ function addExitAnchor(id, x, z, width) {
 }
 function dispose() {
   if(disposed)return;disposed=true;
-  exits.dispose();doorPanels.clear();
+  decor?.dispose();exits.dispose();doorPanels.clear();
   const geometries = new Set(geometryCache.values()), materials = new Set(), textures = new Set(allTextures);
   scene.traverse(o => { if (o.geometry) geometries.add(o.geometry); for (const m of (Array.isArray(o.material) ? o.material : [o.material])) if (m) { materials.add(m); for (const value of Object.values(m)) if (value?.isTexture) textures.add(value); } });
   geometries.forEach(g => g.dispose()); materials.forEach(m => m.dispose()); textures.forEach(t => t.dispose()); environmentTarget?.dispose(); scene.clear(); geometryCache.clear(); textureCache.clear();
@@ -490,15 +491,20 @@ function bezelTexture(key, wB, hB, wO, hO) {
   g.strokeStyle = c[1]; g.lineWidth = 3; g.strokeRect(ox - 26, oy - 26, ow + 52, oh + 52);
   g.fillStyle = 'rgba(255,255,255,0.85)'; g.textAlign = 'center'; g.textBaseline = 'middle';
   const side = Math.min(ox, W * 0.3);
-  const txt = G.bank === 'STARLITE'
-    ? ['TURN THE DIAL', 'TO STEER THE', 'LIGHTHOUSE BEAM', '', 'PRESS BEAM', 'TO GUIDE SHIPS', 'HOME SAFELY']
-    : G.portrait ? ['1 PLAYER', '', 'JOYSTICK', 'MOVES', '', `${G.labels[0]} /`, `${G.labels[1]}`] : ['1 OR 2', 'PLAYERS', '', 'MATCH THE', 'BEAT /', 'BEAT THE', 'WIND'];
+  const descriptions = {
+    crater: ['RACE','THE','CLOCK','','PICK A','COURSE'],
+    tide: ['1 PLAYER','','TAB','MENU','','X','BACK'],
+    kite: ['SIGNAL','','OFFLINE'],
+    light: ['90 SECONDS','','CHASE','THE','HIGH SCORE'],
+    circuit: ['1 PLAYER','','SURVIVE','TEN','MINUTES']
+  };
+  const txt = descriptions[key] || (G.title===titles[4]?['NIGHT','SHIFT','','OFFLINE']:['EXPLORE','','TRAIN','','TRADE']);
   if (side > 60) {
     g.font = `bold ${Math.round(side * 0.13)}px ${FONT}`;
     txt.forEach((t, i) => g.fillText(t, side / 2, oy + oh * 0.15 + i * side * 0.17));
     g.fillStyle = c[0];
     g.font = `bold ${Math.round(side * 0.14)}px ${FONT}`;
-    ['25¢', 'PER', 'PLAY'].forEach((t, i) => g.fillText(t, W - side / 2, oy + oh * 0.25 + i * side * 0.2));
+    ['FREE', 'PLAY'].forEach((t, i) => g.fillText(t, W - side / 2, oy + oh * 0.25 + i * side * 0.2));
   }
   if (oy > 40) {
     g.font = `bold ${Math.round(oy * 0.42)}px ${FONT}`; g.fillStyle = c[0];
@@ -715,7 +721,7 @@ function posterTexture(kind) {
     g.fillStyle = '#e2384d'; g.fillRect(0, 0, W, 110);
     g.fillStyle = '#fff'; g.font = `900 52px ${FONT}`; g.fillText('HOUSE RULES', W / 2, 58);
     g.fillStyle = '#222'; g.font = `bold 30px ${FONT}`;
-    ['1. HAVE FUN, BE KIND', '2. NO DRINKS ON', '    THE MACHINES', '3. ONE TOKEN = 25¢', '4. TOKENS CAN\'T BE', '    REFUNDED', '5. ASK AT THE COUNTER', '    IF A GAME EATS', '    YOUR TOKEN!'].forEach((t, i) => { g.textAlign = 'left'; g.fillText(t, 40, 170 + i * 52); });
+    ['1. HAVE FUN, BE KIND', '2. NO DRINKS ON', '    THE MACHINES', '3. ONE COIN PER PLAY', '4. TOKENS ARE FREE', '    ALL NIGHT', '5. ASK AT THE COUNTER', '    IF A GAME EATS', '    YOUR TOKEN!'].forEach((t, i) => { g.textAlign = 'left'; g.fillText(t, 40, 170 + i * 52); });
     g.textAlign = 'center'; g.fillStyle = '#7b3cff'; g.font = `italic bold 28px ${FONT}`; g.fillText('— THE MGMT ♥', W / 2, H - 50);
   } else if (kind === 'night') {
     const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#2a0f5c'); bg.addColorStop(1, '#ff3fa4'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
@@ -1213,18 +1219,7 @@ function addCoinDoor(parent, x, y, z, s = 1, insertCol = '#c0101a') {
   const g = new THREE.Group(); g.position.set(x, y, z); g.scale.setScalar(s); parent.add(g);
   let cabinet=parent;while(cabinet.parent&&cabinet.parent!==staticRoot)cabinet=cabinet.parent;
   cabinetCoinDoors.set(cabinet,g);
-  box(0.29, 0.38, 0.006, M.darkMetal, g, 0, 0, 0.003);
-  box(0.265, 0.355, 0.012, M.coinDoor, g, 0, 0, 0.008);
-  const key = insertCol;
-  if (!M.coinLit[key]) M.coinLit[key] = emissiveMat(coinInsertTexture('25¢', insertCol), 2.2);
-  for (const sx of [-0.065, 0.065]) {
-    box(0.044, 0.085, 0.016, M.chrome, g, sx, 0.085, 0.014);
-    box(0.034, 0.07, 0.004, M.coinLit[key], g, sx, 0.085, 0.0235);
-    box(0.034, 0.022, 0.012, M.chrome, g, sx, 0.012, 0.018);
-  }
-  cyl(0.013, 0.013, 0.014, 16, M.chrome, g, 0, -0.1, 0.018, Math.PI / 2);
-  box(0.003, 0.012, 0.002, M.matte, g, 0, -0.1, 0.0255);
-  const gl = mesh(new THREE.PlaneGeometry(0.22, 0.14), glowMat(new THREE.Color(insertCol).multiplyScalar(0.8), 0.35), g, 0, 0.085, 0.03);
+  fitRegister({THREE,box,mesh,cyl,cnv,tex,M,g});
   return g;
 }
 // controls on a control-panel frame (local xy = panel top, +z up out of the panel)
@@ -1632,19 +1627,13 @@ function buildRoom() {
   const wear = wearTexture(spots);
   const carpet = carpetMaterial(wear);
   carpet.map.repeat.set(9.9 / 1.7, 11 / 1.7);
-  mesh(new THREE.PlaneGeometry(9.9, 11), carpet, staticRoot, 1.35, 0, -5.5, -Math.PI / 2);
+
   mesh(new THREE.PlaneGeometry(1, .65), carpet, staticRoot, -2.75, 0, -11.325, -Math.PI / 2);
   // --- ceilings
   const cg = new THREE.PlaneGeometry(x1 - x0, z1 - z0); scaleUV(cg, (x1 - x0) / 1.2, (z1 - z0) / 1.2);
   mesh(cg, M.ceil, staticRoot, 0, h, (z0 + z1) / 2, Math.PI / 2);
   const acg = new THREE.PlaneGeometry(ALC.x1 - ALC.x0, ALC.z1 - ALC.z0); scaleUV(acg, (ALC.x1 - ALC.x0) / 1.2, (ALC.z1 - ALC.z0) / 1.2);
   mesh(acg, M.ceil, staticRoot, (ALC.x0 + ALC.x1) / 2, ALC.h, (ALC.z0 + ALC.z1) / 2, Math.PI / 2);
-  // troffer lights (dim, warm)
-  const troffer = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.0, 0.9, 0.78).multiplyScalar(0.85) });
-  for (const [x, z] of [[-1.2, -2.6], [1.2, -2.6], [-1.2, -6.8], [1.2, -6.8]]) {
-    box(0.62, 0.02, 0.32, M.alu, staticRoot, x, h - 0.006, z);
-    box(0.56, 0.01, 0.26, troffer, staticRoot, x, h - 0.016, z);
-  }
   // --- walls (room on the left of travel direction => normal points inward)
   wallStrip(x0, z1, x0, z0, 0, h, 0);                       // left
   wallStrip(x0, z0, -3.25, z0, 0, h, 11);                  // rear exit opening
@@ -1773,8 +1762,8 @@ function buildNeon() {
   mesh(new THREE.PlaneGeometry(4.6, 1.15), new THREE.MeshStandardMaterial({ map: pt, roughness: 0.7 }), staticRoot, 0.2, 1.62, ROOM.z0 + 0.02);
   box(4.7, 0.04, 0.04, M.gold, staticRoot, 0.2, 2.21, ROOM.z0 + 0.03); box(4.7, 0.04, 0.04, M.gold, staticRoot, 0.2, 1.03, ROOM.z0 + 0.03);
   // ceiling fill lights (warm, dim)
-  const c1 = new THREE.PointLight(0xffd6b0, 4.5, 9, 1.5); c1.position.set(0, 2.85, -2.6); scene.add(c1);
-  const c2 = new THREE.PointLight(0xffd6b0, 2.6, 9, 1.5); c2.position.set(0, 2.85, -6.4); scene.add(c2);
+  const c1 = new THREE.PointLight(0xff94bf, 3.4, 9, 1.5); c1.position.set(0, 2.85, -2.6); scene.add(c1);
+  const c2 = new THREE.PointLight(0x83bcff, 4.6, 9, 1.5); c2.position.set(0, 2.85, -6.4); scene.add(c2);
   // feature downlight: a warm pool on the far cabinet so it reads from the door
   const fs = new THREE.SpotLight(0xffe2c0, 30, 9, 0.42, 0.55, 1.5); fs.position.set(0, 2.96, -7.3);
   fs.target.position.set(0, 0.9, -9.1); scene.add(fs, fs.target);
@@ -1998,7 +1987,7 @@ function build() {
   initMaterials();
   scene.environment = buildEnvironment();
   scene.environmentIntensity = 0.55;
-  scene.add(new THREE.HemisphereLight(0x9098d0, 0x302038, 0.9));
+  scene.add(new THREE.HemisphereLight(0xa6caff, 0x6f4770, 1.08));
   buildRoom();
   // Bank A (left wall, facing +x): Volt-Tek classics
   const a1 = buildVoltTek('crater', 0.0, ['yellow', 'orange', 'red'], 'red');
@@ -2039,6 +2028,7 @@ function build() {
   }
   // keep the animated parts out of the merge
   feature.userData.keep = false;
+  decor=dressRoom({THREE,scene,renderer,camera,root:staticRoot,mesh,box,cyl,tex,cnv,M,TX,rng,glowMat,anchors});
   reuseStaticMaterials(staticRoot);
   const calls = mergeStatic(staticRoot);
   return calls;
@@ -2048,6 +2038,7 @@ function build() {
 const _bc = new THREE.Color(), _v1 = new THREE.Vector3(), _v2 = new THREE.Vector3();
 function animate(t, dt) {
   uTime.value = t;
+  decor?.update(t);
   const fu = feature.userData;
   fu.beams.rotation.y = t * 0.75;
   // lantern halo brightens when a beam swings toward the viewer

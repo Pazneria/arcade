@@ -11,7 +11,7 @@ function check(name,fn){return Promise.resolve().then(fn).then(()=>{checks++;con
   const sessionUrl=url(source('entry-session.js')),propUrl=url(source('token-prop.js'));
   const {createEntrySession,sampleTokenPose,TOKEN_DURATION,REDUCED_DURATION}=await import(sessionUrl);
   const {createTokenProp}=await import(propUrl);
-  const {createTokenEntry}=await import(url(source('token-entry.js').replace("'./entry-session.js'",JSON.stringify(sessionUrl)).replace("'./token-prop.js'",JSON.stringify(propUrl))));
+  const {createTokenEntry}=await import(url(source('token-entry.js').replace("'./entry-session.js'",JSON.stringify(sessionUrl)).replace("'./token-prop.js?v=starlite-2'",JSON.stringify(propUrl))));
   const THREE=await import(url(fs.readFileSync(path.join(root,'assets/vendor/three.module.js'),'utf8')));
   await check('ready first still completes exactly once after insertion',async()=>{
     const events=[],s=createEntrySession({onInsert:e=>events.push(['insert',e.ready]),onComplete:e=>events.push(['complete',e.value])});

@@ -57,7 +57,7 @@ export function createTokenProp({THREE, parent, mount = {}, document: doc = glob
     };
     const stamp = (ctx, color, offset = 0) => {
       ctx.save(); ctx.translate(256 + offset, 256 + offset); ctx.fillStyle = color;
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '600 38px Georgia, serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '900 43px Georgia, serif';
       const arc = (text, bottom, spread) => {
         [...text].forEach((letter, i) => {
           const a = (i / (text.length - 1) - 0.5) * spread;
@@ -65,15 +65,15 @@ export function createTokenProp({THREE, parent, mount = {}, document: doc = glob
           ctx.rotate(bottom?-a:a);ctx.fillText(letter,0,0);ctx.restore();
         });
       };
-      arc('A R C A D E', false, 1.88); arc('P L A Y', true, 1.23);
+      arc('STARLITE', false, 1.96); arc('ONE PLAY', true, 1.85);
       ctx.restore();
     };
     const colorMap = make((ctx, s) => {
-      ctx.fillStyle = '#d8ad68'; ctx.fillRect(0, 0, s, s);
+      ctx.fillStyle = '#ffc752'; ctx.fillRect(0, 0, s, s);
       // Fine concentric machining marks and restrained dark letter recesses.
       ctx.strokeStyle = 'rgba(107,69,27,.055)'; ctx.lineWidth = 1;
       for (let r = 14; r < 220; r += 3) {ctx.beginPath();ctx.arc(256, 256, r, 0, Math.PI * 2);ctx.stroke();}
-      stamp(ctx, '#8e652e', 1); stamp(ctx, '#bb8a43');
+      stamp(ctx, '#fff2b2', 3); stamp(ctx, '#713511');
       ctx.fillStyle = '#9d7437'; for (const x of [105, 407]) {ctx.beginPath();ctx.arc(x,256,5,0,Math.PI*2);ctx.fill();}
     });
     if (colorMap) colorMap.colorSpace = THREE.SRGBColorSpace;
@@ -90,9 +90,9 @@ export function createTokenProp({THREE, parent, mount = {}, document: doc = glob
     });
     return {map:colorMap,bumpMap,bumpScale:0.00055,roughnessMap};
   }
-  const gold = clippedMaterial({color:0xffffff, metalness:0.78, roughness:0.88, ...faceTextures()});
+  const gold = clippedMaterial({color:0xffffff, metalness:0.65, roughness:0.92, ...faceTextures()});
   if (!gold.map) {gold.color.set(0xd6aa64);gold.roughness=0.30;}
-  const polished = clippedMaterial({color:0xe9c486, metalness:0.86, roughness:0.23});
+  const polished = clippedMaterial({color:0xffd672, metalness:0.86, roughness:0.23});
   const edgeMaterial = clippedMaterial({color:0xc39350, metalness:0.88, roughness:0.29});
   const bevel = Math.min(0.0014, thickness * 0.18), half=thickness/2;
   const profile = [[0,-half],[radius-bevel,-half],[radius,-half+bevel],
@@ -117,7 +117,7 @@ export function createTokenProp({THREE, parent, mount = {}, document: doc = glob
   }
   reeds.instanceMatrix.needsUpdate=true;token.add(reeds);
   const star=new THREE.Shape();
-  for(let i=0;i<10;i++){const a=i/10*Math.PI*2+Math.PI/2,r=i%2?radius*.17:radius*.34;
+  for(let i=0;i<10;i++){const a=i/10*Math.PI*2+Math.PI/2,r=i%2?radius*.25:radius*.52;
     const x=Math.cos(a)*r,y=Math.sin(a)*r;if(i)star.lineTo(x,y);else star.moveTo(x,y);}
   star.closePath();
   const starGeo=geo(new THREE.ExtrudeGeometry(star,{depth:0.00045,bevelEnabled:true,bevelThickness:0.0002,
@@ -126,7 +126,7 @@ export function createTokenProp({THREE, parent, mount = {}, document: doc = glob
   const backStar=mesh(starGeo,polished,token,[0,0,-half-0.00015]);backStar.rotation.y=Math.PI;
 
   const slot=new THREE.Group();slot.name='token-slot-escutcheon';root.add(slot);
-  const plateMaterial=mat(new THREE.MeshStandardMaterial({color:0x8e805f,metalness:0.82,roughness:0.33,envMap}));
+  const plateMaterial=mat(new THREE.MeshStandardMaterial({color:0xb9a788,metalness:0.82,roughness:0.33,envMap}));
   const black=mat(new THREE.MeshStandardMaterial({color:0x080706,roughness:0.83}));
   const screwMaterial=mat(new THREE.MeshStandardMaterial({color:0xc9b992,metalness:0.88,roughness:0.26,envMap}));
   const roundedRect=(path,x,y,w,h,r)=>{
