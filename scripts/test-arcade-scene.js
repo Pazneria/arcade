@@ -43,7 +43,14 @@ function canvas() {
   assert.deepEqual(world.anchors.filter(a=>a.kind==='game').map(a=>a.gameIndex),[0,1,2,3,4,5,6]);
   // Sample the production camera and token on every register. Run this after
   // the basic standing-view checks so we can also assert a clean lens restore.
-  const {createShow}=await load('assets/starlite-show.js');
+  const {createShow,createArcadeAudio}=await load('assets/starlite-show.js');
+  let opened=0;
+  global.window={AudioContext:class{constructor(){opened++;}}};
+  const silent=createArcadeAudio();
+  silent.arm();silent.choose();silent.press();silent.lift();silent.contact();silent.drop();silent.ready();
+  assert.equal(opened,0,'No audio device opens before the player opts in');
+  delete global.window;
+  assert.match(fs.readFileSync(path.join(root,'index.html'),'utf8'),/id="sound" aria-label="Enable arcade sound" aria-pressed="true"/);
   const tokenSource=fs.readFileSync(path.join(root,'assets/token-entry/token-entry.js'),'utf8')
     .replace("'./entry-session.js'",JSON.stringify(moduleUrl(fs.readFileSync(path.join(root,'assets/token-entry/entry-session.js'),'utf8'))))
     .replace("'./token-prop.js?v=starlite-2'",JSON.stringify(moduleUrl(fs.readFileSync(path.join(root,'assets/token-entry/token-prop.js'),'utf8'))));

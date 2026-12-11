@@ -6,7 +6,7 @@ import {createCabinetGame,placeCabinetScreen} from './arcade-cabinet.js';
 import {screenProjection} from './arcade-screen-projection.js';
 import {createCabinetMenu} from './arcade-menu.js';
 import {createTokenEntry} from './token-entry/token-entry.js?v=starlite-2';
-import {createShow,createArcadeAudio} from './starlite-show.js';
+import {createShow,createArcadeAudio} from './starlite-show.js?v=quiet-1';
 import {createCabinetSession} from './arcade-session.js';
 import {isCabinetMode,exitOnOutsidePress,canCaptureOnExit} from './arcade-interaction.js';
 import {createApprovedCabinetArt} from './cabinet-menu/approved-art.js';
@@ -146,7 +146,7 @@ function showMode(next) {
   if(!['inserting','inspect'].includes(next)){cancelExternal();show?.reset()}
   if(next==='inserting')caption('Inserting coin');
   if(next==='inspect')syncDock();
-  audio.room(['explore','inspect'].includes(next));
+
   $('deck').hidden=!['explore','inspect','inserting','paused'].includes(next);
   if(!['play','inserting'].includes(next)){setGameExpanded(false);cabinetSession.cancel();}
   if(!['inspect','inserting'].includes(next))controller?.stopPresentation?.();
@@ -166,7 +166,7 @@ function openDirectory() {
   updateNavigationInset();window.scrollTo(0,0);$('directory-title').tabIndex=-1;$('directory-title').focus({preventScroll:true});
 }
 function releasePending() {const owned=pending;pending=null;owned?.world?.dispose();owned?.renderer.dispose();owned?.renderer.forceContextLoss();}
-function dispose({leaving=false}={}) {cancelExternal();show?.reset();show=null;audio.room(false);if(leaving)releaseNavigation();generation++;pendingSceneFocus=false;cabinetSession.cancel();cabinetMenu?.dispose();cabinetMenu=null;tokens.forEach(token=>token.dispose());tokens.clear();tokenFactories.clear();cancelHandoff();loading.cancel();controller?.dispose();controller=null;releasePending();loadPromise=null;}
+function dispose({leaving=false}={}) {cancelExternal();show?.reset();show=null;if(leaving)releaseNavigation();generation++;pendingSceneFocus=false;cabinetSession.cancel();cabinetMenu?.dispose();cabinetMenu=null;tokens.forEach(token=>token.dispose());tokens.clear();tokenFactories.clear();cancelHandoff();loading.cancel();controller?.dispose();controller=null;releasePending();loadPromise=null;}
 async function navigate(url,index=null) {
   if(index!==null)save(index);else clearReturnState(storage());
   loading.begin();status.textContent='Leaving Arcade';showMode('loading');

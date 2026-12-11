@@ -98,17 +98,14 @@ export function createShow({T,world,makeToken,audio,reduced}){
 // Short inharmonic partials model the ringing brass and the damped steel cash box.
 // Every cue is driven by a physical event. No autoplay or downloaded audio.
 export function createArcadeAudio(){
-  let ac,out,quiet=false,bed,playing=false;
+  let ac,out,quiet=true;
   function arm(){
     if(quiet)return;
     try{
       if(!ac){
         const Context=window.AudioContext||window.webkitAudioContext;if(!Context)return;
-        ac=new Context();out=ac.createGain();out.gain.value=.39;out.connect(ac.destination);
-        bed=ac.createGain();bed.gain.value=playing?.016:0;bed.connect(out);
-        for(const f of [55,82.41,110.3,164.81,220.3]){
-          const oscillator=ac.createOscillator();oscillator.frequency.value=f;oscillator.connect(bed);oscillator.start();
-        }
+        ac=new Context();out=ac.createGain();out.gain.value=.17;out.connect(ac.destination);
+
       }
       if(ac.state==='suspended')ac.resume().catch(()=>{});
     }catch{ac=null}
@@ -126,9 +123,8 @@ export function createArcadeAudio(){
     [.94,1.36,2.13,2.78,3.29].forEach((m,i)=>tone(f*m,amp/(1+i*.72),len/(1+i*.32),delay));
   }
   function press(){tone(265,.3,.115,0,'triangle',58);tone(1500,.079,.038,.008,'square',430)}
-  function room(open){playing=open;if(ac&&bed)bed.gain.setTargetAtTime(open?.016:0,ac.currentTime,.12)}
-  return {arm,room,press,
-    toggle(){quiet=!quiet;if(!quiet)arm();if(ac)out.gain.setTargetAtTime(quiet?0:.39,ac.currentTime,.01);if(!quiet)press();return quiet},
+  return {arm,press,
+    toggle(){quiet=!quiet;if(!quiet)arm();if(ac)out.gain.setTargetAtTime(quiet?0:.17,ac.currentTime,.01);if(!quiet)press();return quiet},
     choose(){arm();tone(386,.13,.16,0,'triangle',415);tone(771,.09,.19,.038,'triangle')},
     lift(){metal(1740,.14,0,.51);metal(1928,.083,.057,.34)},
     contact(){metal(1137,.163,0,.21);tone(377,.21,.088,0,'triangle',194)},
