@@ -30,7 +30,7 @@ The initial loading cover uses the Starlite token and four stage segments. Label
 
 Tap or click a visible machine, press E nearby, or choose Games and then View cabinet. Browse machines with the arrows. Choose Insert coin or press I for a free play. The camera moves to the physical register and follows a brass token into its slot. A reduced-motion setting uses a short stationary transition. Game preparation runs alongside the insertion. Escape cancels or returns to the floor. RaceGPT retains its course selection. Dead Circuit uses a second Start gesture to open its dedicated tab. The directory also offers direct game links and works without WebGL.
 
-The sound button mutes the arcade ambience and coin effects. Games manage their own audio. The register, illuminated canopy and floor shaders live in assets/starlite-room.js. Camera, token timing, and sound cues live in assets/starlite-show.js.
+The arcade starts muted. The speaker button opts into brief coin and selection effects for this visit. Games manage their own audio. The register, illuminated canopy and floor shaders live in assets/starlite-room.js. Camera, token timing, and sound cues live in assets/starlite-show.js.
 
 An optional incoming homepage entry preview uses the pinned shared inline bootstrap. Valid one-shot entries hold the captured room image through preparation, bypass a remembered cabinet for that visit, and release keyboard input/focus after the matching default frame and cover fade. Ordinary entry retains the existing loader and restoration. See [the handoff integration and pending combined QA](docs/room-handoff-integration.md).
 
