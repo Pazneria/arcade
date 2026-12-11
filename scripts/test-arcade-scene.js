@@ -6,7 +6,7 @@ const root=path.resolve(__dirname,'..');
 const moduleUrl=source=>'data:text/javascript;base64,'+Buffer.from(source).toString('base64');
 const load=file=>{
   let source=fs.readFileSync(path.join(root,file),'utf8');
-  if(file==='assets/arcade-scene.js')for(const dependency of ['arcade-art.js','arcade-exits.js'])source=source.replace("?v=rain-post-1","").replace("'./"+dependency+"'",JSON.stringify(moduleUrl(fs.readFileSync(path.join(root,'assets',dependency),'utf8'))));
+  if(file==='assets/arcade-scene.js')for(const dependency of ['arcade-art.js','arcade-exits.js','starlite-room.js'])source=source.replace("?v=rain-post-1","").replace("'./"+dependency+"'",JSON.stringify(moduleUrl(fs.readFileSync(path.join(root,'assets',dependency),'utf8'))));
   return import(moduleUrl(source));
 };
 
@@ -15,7 +15,7 @@ const load=file=>{
 function canvas() {
   const cv={width:1,height:1};
   const gradient={addColorStop(){}};
-  const ctx=new Proxy({canvas:cv,fillText(text){assert.notEqual(text,undefined,'Texture labels must never render undefined');},strokeText(text){assert.notEqual(text,undefined,'Texture labels must never render undefined');},getImageData(x,y,w,h){return {data:new Uint8ClampedArray(w*h*4)};},measureText(text){return {width:String(text).length*20};},createLinearGradient(){return gradient;},createRadialGradient(){return gradient;}},{get(obj,key){return key in obj?obj[key]:(()=>{});}});
+  const ctx=new Proxy({canvas:cv,fillText(text){assert.notEqual(text,undefined,'Texture labels must never render undefined');},strokeText(text){assert.notEqual(text,undefined,'Texture labels must never render undefined');},createImageData(w,h){return {data:new Uint8ClampedArray(w*h*4)};},getImageData(x,y,w,h){return {data:new Uint8ClampedArray(w*h*4)};},measureText(text){return {width:String(text).length*20};},createLinearGradient(){return gradient;},createRadialGradient(){return gradient;}},{get(obj,key){return key in obj?obj[key]:(()=>{});}});
   cv.getContext=()=>ctx;return cv;
 }
 (async()=>{
@@ -41,6 +41,53 @@ function canvas() {
   assert.equal(world.camera.fov,70);assert.equal(world.camera.near,.03);assert.equal(world.camera.far,40);
   assert.equal(world.anchors.length,9,'Seven catalog anchors and two Home doors');
   assert.deepEqual(world.anchors.filter(a=>a.kind==='game').map(a=>a.gameIndex),[0,1,2,3,4,5,6]);
+  // Sample the production camera and token on every register. Run this after
+  // the basic standing-view checks so we can also assert a clean lens restore.
+  const {createShow}=await load('assets/starlite-show.js');
+  const tokenSource=fs.readFileSync(path.join(root,'assets/token-entry/token-entry.js'),'utf8')
+    .replace("'./entry-session.js'",JSON.stringify(moduleUrl(fs.readFileSync(path.join(root,'assets/token-entry/entry-session.js'),'utf8'))))
+    .replace("'./token-prop.js?v=starlite-2'",JSON.stringify(moduleUrl(fs.readFileSync(path.join(root,'assets/token-entry/token-prop.js'),'utf8'))));
+  const {createTokenEntry}=await import(moduleUrl(tokenSource));
+  const cues=[],audio=Object.fromEntries(['press','lift','contact','drop','ready'].map(cue=>[cue,()=>cues.push(cue)]));
+  let reduced=false;
+  const shot=createShow({T:THREE,world,makeToken:createTokenEntry,audio,reduced:()=>reduced});
+  const camera=world.camera;
+  for(const anchor of world.anchors.filter(a=>a.kind==='game')){
+    const entry=shot.token(anchor);
+    for(const aspect of [16/9,390/844,4/3]){
+      camera.aspect=aspect;camera.updateProjectionMatrix();
+      shot.focus(anchor.gameIndex,true);shot.compose(anchor);camera.updateMatrixWorld();
+      for(const corner of anchor.screen.corners){
+        const p=corner.clone().project(camera);
+        assert(Math.abs(p.x)<.83&&Math.abs(p.y)<.66,'The entire CRT is readable at inspection distance');
+      }
+      cues.length=0;
+      const promise=entry.start({preload:Promise.resolve(true)});await Promise.resolve();
+      for(const time of [.90,1.18,1.49,1.64,1.94,2.21,2.46]){
+        const dt=time-(entry.previous||0);entry.previous=time;entry.update(dt);
+        shot.compose(anchor);camera.updateMatrixWorld();entry.root.updateWorldMatrix(true,true);
+        const center=entry.token.getWorldPosition(new THREE.Vector3()).project(camera);
+        if(time<=1.64)assert(Math.abs(center.x)<.78&&Math.abs(center.y)<.72,'Token stays in frame at '+time+' / '+aspect);
+        if(time===.90){
+          const top=entry.token.localToWorld(new THREE.Vector3(0,.052,0)).project(camera);
+          const bottom=entry.token.localToWorld(new THREE.Vector3(0,-.052,0)).project(camera);
+          assert((top.y-bottom.y)>.19,'Token is large enough to see');
+        }
+        if(time===1.49)assert.equal(entry.token.rotation.y,Math.PI/2,'Edge first at contact');
+        if(time===1.94)assert.equal(shot.accepted,true);
+      }
+      assert.equal(await promise,true);assert.deepEqual(cues,['press','lift','contact','drop','ready']);
+      entry.previous=0;entry.reset();shot.reset();assert.equal(camera.fov,70);
+    }
+    reduced=true;shot.focus(anchor.gameIndex,true);shot.compose(anchor);
+    const eye=camera.position.clone(),waiting=entry.start({preload:Promise.resolve(true)});
+    entry.update(.18);shot.compose(anchor);assert(!entry.token.visible);assert(camera.position.distanceTo(eye)<1e-6);
+    entry.update(.21);assert(await waiting);entry.reset();shot.reset();reduced=false;
+    const cancel=entry.start({preload:Promise.resolve(true)});entry.update(.64);entry.cancel();
+    await assert.rejects(cancel,{name:'AbortError'});assert.equal(entry.root.visible,false);
+    entry.dispose();
+  }
+
   for(const anchor of world.anchors.filter(a=>a.kind==='game')) {
     assert(anchor.screen,'Every actual cabinet supplies its screen surface');
     assert(anchor.interactionBounds?.isBox3&&!anchor.interactionBounds.isEmpty(),'Every cabinet retains its complete interaction envelope before static merge');

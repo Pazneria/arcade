@@ -1,15 +1,15 @@
 import {createEntrySession, sampleTokenPose, TOKEN_DURATION, REDUCED_DURATION} from './entry-session.js';
-import {createTokenProp} from './token-prop.js';
+import {createTokenProp} from './token-prop.js?v=starlite-2';
 export {TOKEN_DURATION, REDUCED_DURATION};
 
 // The host owns its RAF, selection, readiness source, status UI, and camera.
 export function createTokenEntry(options = {}) {
   const prop = createTokenProp(options);
-  const {onStart, onState, ...sessionOptions} = options;
+  const {onStart, onState, sample=sampleTokenPose, ...sessionOptions} = options;
   const session = createEntrySession({...sessionOptions,
     onStart(event) {
       prop.root.visible = true;
-      prop.pose(sampleTokenPose(0,{duration:event.duration,reducedMotion:event.reducedMotion,radius:prop.summary.radius}));
+      prop.pose(sample(0,{duration:event.duration,reducedMotion:event.reducedMotion,radius:prop.summary.radius}));
       onStart?.(event);
     },
     onState(event) {
@@ -22,7 +22,7 @@ export function createTokenEntry(options = {}) {
   function update(dt) {
     const frame=session.frame;if(!frame||frame.inserted||disposed)return false;
     if(!Number.isFinite(dt)||dt<0)throw new TypeError('update expects finite nonnegative seconds');
-    prop.pose(sampleTokenPose(Math.min(frame.duration,frame.elapsed+dt),{
+    prop.pose(sample(Math.min(frame.duration,frame.elapsed+dt),{
       duration:frame.duration,reducedMotion:frame.reducedMotion,radius:prop.summary.radius}));
     return session.update(dt);
   }

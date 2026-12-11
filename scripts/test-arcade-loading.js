@@ -49,10 +49,10 @@ async function run(){
   assert(/id="load-status"[^>]*role="status"[^>]*aria-live="polite"/.test(html));
   assert(/id="scene-container" aria-busy="true"/.test(html));
   const original=fs.readFileSync(process.env.ARCADE_APP_SOURCE||path.join(root,'assets/arcade-app.js'),'utf8');
-  const source=original.replace(/^import .*;\s*$/gm,'')
+  const source='const createShow=()=>null,createArcadeAudio=()=>({arm(){},choose(){},room(){}});\n'+original.replace(/^import .*;\s*$/gm,'')
     .replace("import('./vendor/three.module.js')",'__loadEngine()')
-    .replace("import('./arcade-scene.js?v=rain-post-1')",'Promise.resolve({createArcadeScene:__createScene})')
-    .replace("import('./arcade-controller.js')",'Promise.resolve({createArcadeController:__createController})')+
+    .replace("import('./arcade-scene.js?v=starlite-2')",'Promise.resolve({createArcadeScene:__createScene})')
+    .replace("import('./arcade-controller.js?v=starlite-2')",'Promise.resolve({createArcadeController:__createController})')+
     '\nwindow.testApp={initialize,navigate,dispose,openDirectory,showHelp,startExplore,inspect,playCabinet,returnToScene,get state(){return {mode,failed,pending:!!pending,hasController:!!controller,controllerActive:!!controller?.active,selected,playing:cabinetGame.active};}};';
   function harness({failure=null,holdEngine=false,reduced=false,handoff=false}={}){
     const q=scheduler(reduced),nodes=new Map(),steps=Array.from({length:4},()=>new Surface()),win=new Surface(),doc=new Surface();

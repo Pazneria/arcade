@@ -1,6 +1,6 @@
 import {createPlayer,movePlayer,pixelRatio,canInteract,START} from './arcade-motion.js';
 
-export function createArcadeController(THREE, renderer, world, {onTarget,onInspect,onHome,onPause,onResume,onFailure,onScreenLayout,container}) {
+export function createArcadeController(THREE, renderer, world, {onTarget,onInspect,onHome,onPause,onResume,onFailure,onScreenLayout,composeCamera,container}) {
   const {scene,camera,anchors,targetMeshes,colliders}=world;
   const canvas=renderer.domElement,player=createPlayer(),keys=new Set(),listeners=[];
   const ray=new THREE.Raycaster(),point=new THREE.Vector2(),view=new THREE.Vector3();
@@ -11,10 +11,9 @@ export function createArcadeController(THREE, renderer, world, {onTarget,onInspe
   const listen=(el,type,fn,options)=> {el.addEventListener(type,fn,options);listeners.push(()=>el.removeEventListener(type,fn,options));};
   const editable=el=>el instanceof Element && !!el.closest('input,textarea,select,[contenteditable="true"]');
   function cameraPose() {
-    // Inspection uses the player's eye, not a screen-normal camera dolly. The
-    // cabinet's physical tilt remains visible and the lens never changes.
+    // The player pose remains intact while a presentation owns the lens.
     camera.up.set(0,1,0);camera.position.set(player.x,player.eye,player.z);camera.rotation.set(player.pitch,player.yaw,0,'YXZ');
-    camera.updateMatrixWorld();
+    composeCamera?.(inspection);camera.updateMatrixWorld();
   }
   function screenLayout() {
     if(!inspection?.screen)return null;
@@ -32,7 +31,7 @@ export function createArcadeController(THREE, renderer, world, {onTarget,onInspe
     camera.aspect=innerWidth/Math.max(1,innerHeight);camera.updateProjectionMatrix();
     if(!active&&!disposed) renderOnce();
   }
-  function pick(x=innerWidth/2,y=innerHeight/2) {
+  function pick(x=innerWidth/2,y=innerHeight/2,click=false) {
     const rect=canvas.getBoundingClientRect();
     point.set((x-rect.left)/rect.width*2-1,1-(y-rect.top)/rect.height*2);ray.setFromCamera(point,camera);
     const hit=ray.intersectObjects(targetMeshes,false)[0];
@@ -42,7 +41,7 @@ export function createArcadeController(THREE, renderer, world, {onTarget,onInspe
     // Opaque scene geometry must not hide the selected object. Transparent glow
     // sheets and the invisible interaction volumes are excluded from occlusion.
     const blocker=ray.intersectObjects(scene.children,true).find(i=>!i.object.userData.anchor && i.object.material && !i.object.material.transparent && i.object.material.visible!==false);
-    return canInteract(hit.distance,blocker?.distance) ? anchor : null;
+    return canInteract(hit.distance,blocker?.distance,click&&anchor.kind==='game'?12:2.6) ? anchor : null;
   }
   function containsCabinet(x,y) {
     if(!inspection?.interactionBounds||!Number.isFinite(x)||!Number.isFinite(y))return false;
@@ -88,8 +87,8 @@ export function createArcadeController(THREE, renderer, world, {onTarget,onInspe
     presenter=update;
     function tick(now){
       presentation=0;if(disposed||!inspection||!presenter||document.hidden||document.hasFocus?.()===false){stopPresentation();return;}
-      const dt=presentationLast?Math.min(.05,(now-presentationLast)/1000):0;presentationLast=now;
-      try{presenter(dt,now);renderOnce();if(presenter)presentation=requestAnimationFrame(tick);}
+      const dt=presentationLast?Math.min(.135,(now-presentationLast)/1000):0;presentationLast=now;
+      try{if(presenter(dt,now)!==false)renderOnce();if(presenter)presentation=requestAnimationFrame(tick);}
       catch(error){stopPresentation();onFailure(error);}
     }
     presentation=requestAnimationFrame(tick);
@@ -129,16 +128,16 @@ export function createArcadeController(THREE, renderer, world, {onTarget,onInspe
     if(e.code==='KeyE'&&!e.repeat){e.preventDefault();activate(pick());}
     if(e.code==='KeyR'&&!e.repeat){world.exits?.cancel();Object.assign(player,START);player.crouch=false;}
     if(e.code==='KeyC'&&!e.repeat)player.crouch=!player.crouch;
-    if(e.code==='Tab'){pause();onPause('keyboard');}
+    if(e.code==='Tab'){e.preventDefault();pause();onPause('help');}
   });
   listen(window,'keyup',e=>keys.delete(e.code));
   listen(canvas,'pointerdown',e=>{
     if(e.button!==undefined&&e.button!==0)return;
     if(!active)onResume?.();if(!active)return;
-    if(document.pointerLockElement===canvas){activate(pick());return;}
+    if(document.pointerLockElement===canvas){activate(pick(innerWidth/2,innerHeight/2,true));return;}
     // Select an unlocked cabinet directly. Asking for lock first can consume
     // the same click that should release the cursor onto its screen controls.
-    const anchor=pick(e.clientX,e.clientY);
+    const anchor=pick(e.clientX,e.clientY,true);
     if(!touch&&anchor?.kind==='game'){e.preventDefault();activate(anchor);return;}
     canvas.setPointerCapture(e.pointerId);gesture={id:e.pointerId,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,dragged:false};
     if(!touch&&e.button===0)capture();
@@ -156,14 +155,14 @@ export function createArcadeController(THREE, renderer, world, {onTarget,onInspe
   listen(canvas,'pointerup',e=>{
     if(!gesture||gesture.id!==e.pointerId)return;
     const tap=!gesture.dragged;gesture=null;
-    if(tap)activate(pick(e.clientX,e.clientY));
+    if(tap)activate(pick(e.clientX,e.clientY,true));
   });
   for(const event of ['pointercancel','lostpointercapture'])listen(canvas,event,()=>{gesture=null;touchMove=0;});
   listen(canvas,'webglcontextlost',e=>{e.preventDefault();pause();onFailure();});
-  canvas.setAttribute('tabindex','0');canvas.setAttribute('aria-label','Arcade scene. Move with WASD or arrow keys. Click a nearby cabinet to use its screen. Click outside the cabinet or press Escape to return to mouse look.');
+  canvas.setAttribute('tabindex','0');canvas.setAttribute('aria-label','Arcade scene. Move with WASD or arrow keys. Select a cabinet to insert a free coin. Click outside the cabinet or press Escape to return to mouse look.');
   function dispose() {if(disposed)return;stopPresentation();pause();disposed=true;listeners.splice(0).forEach(remove=>remove());world.dispose();renderer.setAnimationLoop(null);renderer.dispose();renderer.forceContextLoss();canvas.remove();}
   try {container.append(canvas);resize();renderOnce();started=true;} catch(error) {dispose();throw error;}
-  return {player,pause,resume,capture,focusGame,present,stopPresentation,dispose,returnToAisle,containsCabinet,
+  return {player,pause,resume,capture,focusGame,redraw:renderOnce,present,stopPresentation,dispose,returnToAisle,containsCabinet,
     get cabinet(){return inspection;},getScreenLayout:screenLayout,
     reset(){stopPresentation();world.exits?.cancel();inspection=null;aislePose=null;Object.assign(player,START);renderOnce();},setTouchMove(value){touchMove=value;},get active(){return active;}};
 }
