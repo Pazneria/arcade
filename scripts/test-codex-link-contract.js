@@ -42,28 +42,32 @@ async function run() {
   const games = buildArcadeCatalog(publishedLocation, codexLinks);
   assert.equal(PUBLISHED_SITE_ORIGIN, 'https://pazneria.github.io');
   assert.deepEqual(games.map(({ id, name }) => [id, name]), [
-    ['racegpt', 'RaceGPT'], ['osrs-clone', 'OSRS Clone'], ['sword-guys', 'Sword Guys'],
-    ['ghost-signal', 'Ghost Signal'], ['night-courier', 'Night Courier'], ['rebound-relay', 'Rebound Relay'],
-  ], 'All six cabinet identities and their stored-index order stay intact');
+    ['racegpt', 'RaceGPT'], ['osrs-clone', 'OSRS Clone'], ['the-rain-post', 'The Rain Post'],
+    ['ghost-signal', 'Ghost Signal'], ['night-courier', 'Night Courier'], ['rebound-relay', 'Rebound Relay'], ['dead-circuit', 'Dead Circuit'],
+  ], 'All seven cabinet identities and their stored-index order stay intact');
   assert.deepEqual(games.map(({ description }) => description), [
     'Run clean test-track time attacks, chase model ghosts, and try to beat the benchmark board.',
     'Step into a nostalgic low-poly grind with skilling, inventory flow, and classic MMO vibes.',
-    'Team up with your blade-slinging crew to carve through waves of neon rivals and claim the arena.',
+    'An envelope full of dust sends Pip after the missing rain. Lead a party of four in turn-based battles. Tab opens the menu, X goes back.',
     'Tune into other realities and banish glitches in a haunted synthwave control room.',
     'Slam through midnight streets delivering impossible payloads before dawn.',
     'Drive your hoverbug, knock the ball into the live gate, and chase clean shots in a 90-second run.',
+    'Hold out in Sonoma Plaza. Fight the horde, build your kit, and survive ten minutes. Desktop keyboard and mouse.',
   ]);
   assert.deepEqual(games.map(({ thumbnail }) => thumbnail), [
     './assets/cabinet-screens/racegpt-title.webp', './assets/cabinet-screens/osrs-clone-title.webp',
-    './assets/cabinet-screens/sword-guys-title.webp', './assets/cabinet-screens/ghost-signal-title.webp',
+    './assets/cabinet-screens/the-rain-post-title.webp', './assets/cabinet-screens/ghost-signal-title.webp',
     './assets/cabinet-screens/night-courier-title.webp', './assets/cabinet-screens/rebound-relay-title.webp',
+    './assets/cabinet-screens/dead-circuit-title.svg',
   ]);
   assert.deepEqual(games.map(({ url }) => url), [
     'https://pazneria.github.io/racegpt/', 'https://pazneria.github.io/osrs-clone/',
-    'https://pazneria.github.io/sword-guys/', undefined, undefined, 'https://pazneria.github.io/rebound-relay/',
+    'https://pazneria.github.io/the-rain-post/', undefined, undefined, 'https://pazneria.github.io/rebound-relay/',
+    'https://pazneria.github.io/arcade/dead-circuit/?map=sonoma',
   ]);
-  assert.deepEqual(games.map(({ comingSoon }) => Boolean(comingSoon)), [false, false, false, true, true, false]);
+  assert.deepEqual(games.map(({ comingSoon }) => Boolean(comingSoon)), [false, false, false, true, true, false, false]);
   assert.equal(games.filter(({ guideUrl }) => guideUrl).length, 4);
+  assert.equal(games[2].guideUrl, 'https://pazneria.github.io/the-rain-post/wiki/');
   assert.equal(games[1].codexRepoName, 'osrs-clone-codex');
   assert.equal(games[1].guideUrl,
     'https://pazneria.github.io/osrs-clone-codex/wiki/?from=arcade&return=https%3A%2F%2Fpazneria.github.io%2Farcade%2F');

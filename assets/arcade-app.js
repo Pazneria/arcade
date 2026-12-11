@@ -1,4 +1,4 @@
-import {buildArcadeCatalog} from './arcade-catalog.js?v=dc-field-20261101-1';
+import {buildArcadeCatalog} from './arcade-catalog.js?v=rain-post-1';
 import {createDeadCircuitWindow} from './dead-circuit-window.js?v=dc-field-20261101-1';
 import {readReturnState,writeReturnState,clearReturnState,navigateAfterDispose} from './arcade-navigation.js';
 import {createLoadingScreen} from './arcade-loading.js';
@@ -163,7 +163,7 @@ async function initialize() {
     try {
       if(!await loading.stage(0,'Loading engine')||token!==generation)return null;
       approvedArt??=createApprovedCabinetArt();
-      const [THREE,{createArcadeScene},{createArcadeController}]=await Promise.all([import('./vendor/three.module.js'),import('./arcade-scene.js?v=dc-field-20261101-1'),import('./arcade-controller.js'),approvedArt.ready]);
+      const [THREE,{createArcadeScene},{createArcadeController}]=await Promise.all([import('./vendor/three.module.js'),import('./arcade-scene.js?v=rain-post-1'),import('./arcade-controller.js'),approvedArt.ready]);
       if(token!==generation)return null;
       if(!await loading.stage(1,'Building scene')||token!==generation)return null;
       const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance',stencil:false});pending={renderer,world:null};

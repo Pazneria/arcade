@@ -1,7 +1,7 @@
 // Derivative of completed Claude12 / starlite-arcade-claude. See arcade-source.json.
 // Authored source is preserved at its pinned Lab commit; this module is separate.
 import {createSlidingExits} from './arcade-exits.js';
-import { CABINET_LAYOUT, paintMarquee, paintSideSignature, buildLoungeProps } from './arcade-art.js?v=dc-field-20261101-1';
+import { CABINET_LAYOUT, paintMarquee, paintSideSignature, buildLoungeProps } from './arcade-art.js?v=rain-post-1';
 export function createArcadeScene(THREE, renderer, games) {
 const titles = games.map(g => g.name.toUpperCase());
 const TAU = Math.PI * 2;
@@ -270,7 +270,7 @@ function logoText(g, text, x, y, size, c1, c2, outline = '#1a0630', opts = {}) {
 const GAMES = {
   crater: { title: titles[0], short: shortTitle(titles[0]), bank: 'VOLT-TEK', c: ['#ff7a1a', '#e0303a', '#ffe6b0', '#1c1030', '#ffc12e'], glow: 0xff8a3a, portrait: true, labels: ['JUMP', 'FIRE', 'BOOST'], hs: 'TOP DRIVERS' },
   nomads: { title: titles[1], short: shortTitle(titles[1]), bank: 'VOLT-TEK', c: ['#ff3fa4', '#7b3cff', '#39e6ff', '#0b0820', '#ffe14d'], glow: 0xc060ff, portrait: true, labels: ['FIRE', 'WARP', 'SHIELD'], hs: 'GREAT NOMADS' },
-  tide: { title: titles[2], short: shortTitle(titles[2]), bank: 'WAVECREST', c: ['#19d3c5', '#ff6f61', '#ffd27a', '#06283a', '#b8fff4'], glow: 0x30e0d0, portrait: false, labels: ['STEP', 'SPIN', 'CLAP', 'POSE'], hs: 'TOP DANCERS' },
+  tide: { title: titles[2], short: shortTitle(titles[2]), bank: 'WAVECREST', c: ['#19d3c5', '#ff6f61', '#ffd27a', '#06283a', '#b8fff4'], glow: 0x30e0d0, portrait: false, labels: ['MOVE', 'TALK', 'BACK', 'MENU'], hs: 'POST ROUTES' },
   kite: { title: titles[3], short: shortTitle(titles[3]), bank: 'WAVECREST', c: ['#ffb347', '#ff5e8a', '#4b1f5c', '#1a0d2e', '#fff1d6'], glow: 0xff7a8a, portrait: false, labels: ['LUNGE', 'GUST', 'DIVE', 'LOOP'], hs: 'SKY CHAMPIONS' },
   light: { title: titles[5], short: shortTitle(titles[5]), bank: 'STARLITE', c: ['#ffcf4a', '#e2384d', '#fff3c4', '#0a1638', '#36c6e8'], glow: 0x6fb8ff, portrait: false, labels: ['BEAM', 'HORN'], hs: 'KEEPERS OF THE LIGHT' },
   circuit: { title: titles[6], short: shortTitle(titles[6]), bank: 'VOLT-TEK', c: ['#e77b49', '#304d3b', '#eee6c9', '#152722', '#bfc69b'], glow: 0xb7c695, portrait: true, labels: ['FIRE', 'DASH', 'RELOAD'], hs: 'SURVIVE THE STREETS' },
@@ -297,20 +297,14 @@ function drawShip(g, x, y, s, col, rot = 0) {
   g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(0, -0.2, 0.12, 0.25, 0, 0, TAU); g.fill();
   g.restore();
 }
-function drawCrab(g, x, y, s, c) {
-  g.save(); g.translate(x, y); g.scale(s, s);
-  g.strokeStyle = '#3a0d14'; g.lineWidth = 0.06; g.fillStyle = c[1];
-  for (const sx of [-1, 1]) {
-    for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(sx * 0.5, 0.1 + k * 0.12); g.lineTo(sx * (0.95 + k * 0.08), 0.35 + k * 0.15); g.lineTo(sx * (1.05 + k * 0.05), 0.6 + k * 0.1); g.stroke(); }
-    g.beginPath(); g.moveTo(sx * 0.45, -0.2); g.lineTo(sx * 0.85, -0.65); g.stroke();
-    g.beginPath(); g.ellipse(sx * 0.95, -0.85, 0.3, 0.22, sx * 0.6, 0, TAU); g.fill(); g.stroke();
-    g.fillStyle = c[3]; g.beginPath(); g.moveTo(sx * 0.95, -0.85); g.lineTo(sx * 1.3, -1.05); g.lineTo(sx * 1.25, -0.8); g.fill(); g.fillStyle = c[1];
-    g.beginPath(); g.moveTo(sx * 0.18, -0.35); g.lineTo(sx * 0.22, -0.7); g.stroke();
-    g.fillStyle = '#fff'; g.beginPath(); g.arc(sx * 0.22, -0.75, 0.1, 0, TAU); g.fill(); g.fillStyle = '#111'; g.beginPath(); g.arc(sx * 0.24, -0.76, 0.05, 0, TAU); g.fill(); g.fillStyle = c[1];
-  }
-  g.beginPath(); g.ellipse(0, 0, 0.62, 0.42, 0, 0, TAU); g.fill(); g.stroke();
-  g.strokeStyle = '#3a0d14'; g.beginPath(); g.arc(0, 0.02, 0.2, 0.2, Math.PI - 0.2); g.stroke();
-  g.restore();
+function drawLetter(g, x, y, s, c) {
+  g.save(); g.translate(x,y); g.rotate(-.24); g.scale(s,s);
+  g.fillStyle='#9fe4ff';g.strokeStyle='#122744';g.lineWidth=.045;
+  g.fillRect(-1,-.64,2,1.28);g.strokeRect(-1,-.64,2,1.28);
+  g.beginPath();g.moveTo(-1,.64);g.lineTo(0,-.13);g.lineTo(1,.64);g.stroke();
+  g.fillStyle='#e8fbff';g.beginPath();g.moveTo(-1,-.64);g.lineTo(0,.13);g.lineTo(1,-.64);g.closePath();g.fill();g.stroke();
+  g.fillStyle='#da4138';g.beginPath();g.arc(0,.04,.17,0,TAU);g.fill();g.stroke();
+  g.fillStyle=c[2];g.beginPath();g.arc(0,.04,.061,0,TAU);g.fill();g.restore();
 }
 function drawKite(g, x, y, s, c1, c2, rot = 0, tail = true) {
   g.save(); g.translate(x, y); g.rotate(rot); g.scale(s, s);
@@ -402,7 +396,7 @@ function sideArtTextureRaw(key, uMin, uMax, vMax) {
     g.globalAlpha = 1;
     if (key === 'tide') {
       for (let i = 0; i < 40; i++) { g.strokeStyle = 'rgba(200,255,250,0.55)'; g.lineWidth = 3; g.beginPath(); g.arc(r() * W, Y(0.7 + r() * 1.2), 5 + r() * 16, 0, TAU); g.stroke(); }
-      drawCrab(g, X(0.45), Y(1.15), 150, c);
+      drawLetter(g, X(0.45), Y(1.15), 150, c);
     } else {
       g.fillStyle = '#ffe9a8'; g.beginPath(); g.arc(X(0.55), Y(0.95), 150, 0, TAU); g.fill();
       for (let i = 0; i < 6; i++) { g.fillStyle = 'rgba(255,240,230,0.35)'; g.beginPath(); g.ellipse(r() * W, Y(1.0 + r() * 0.8), 90, 22, 0, 0, TAU); g.fill(); }
@@ -529,7 +523,7 @@ function screenSheetRaw(key) {
   g.fillStyle = '#ff4040'; g.fillText('HI-SCORE', 300, 220); g.fillStyle = '#fff'; g.fillText('051270', 300, 246 - 4);
   g.font = `bold 34px ${MONO}`; g.fillStyle = c[4] || '#ffe14d'; g.fillText('INSERT  COIN', W / 2, 285);
   g.font = `bold 28px ${MONO}`; g.fillStyle = c[0]; g.fillText(G.hs, W / 2, 330);
-  const names = [['JMR', '051270'], ['AVA', '044810'], ['DOT', '039950'], ['KAI', '031200'], ['LOU', '027640']];
+  const names = key==='tide' ? [['BELLPEAR','01'],['SALTSTEP','02'],['REDGLASS','03'],['RIMEBELL','04'],['UNDERWICK','05']] : [['JMR', '051270'], ['AVA', '044810'], ['DOT', '039950'], ['KAI', '031200'], ['LOU', '027640']];
   g.font = `bold 26px ${MONO}`;
   names.forEach(([n, s], i) => { g.fillStyle = ['#ffe14d', '#ffffff', '#7fe6ff', '#ff9ed2', '#9dff8a'][i]; g.fillText(`${i + 1}. ${n}  ${s}`, W / 2, 372 + i * 30); });
   const t = tex(cv, { aniso: 4 });
@@ -911,40 +905,33 @@ vec3 game(vec2 p, float t){
 }`,
   tide: /* glsl */`
 vec3 game(vec2 p, float t){
-  vec3 col = mix(vec3(0.0,0.12,0.22), vec3(0.05,0.55,0.62), p.y);
-  float c = sin(p.x*22.0 + sin(p.y*17.0 + t)*1.4 + t*0.8) * sin(p.y*19.0 + sin(p.x*13.0 - t*0.7)*1.6);
-  col += vec3(0.25,0.5,0.45)*smoothstep(0.75,1.0,c)*0.5*p.y;
-  float rays = smoothstep(0.6,1.0, sin((p.x - p.y*0.4)*18.0 + t*0.3)) * smoothstep(0.3,1.0,p.y);
-  col += vec3(0.2,0.35,0.3)*rays*0.35;
-  float sand = 0.2 + 0.015*sin(p.x*30.0);
-  col = mix(col, mix(vec3(0.95,0.75,0.42), vec3(0.75,0.5,0.3), step(0.5, fract(p.x*30.0+p.y*10.0))*0.3), fillS(p.y - sand));
-  for(int i=0;i<4;i++){ float x0 = 0.15 + float(i)*0.35;
-    float w = sin(p.y*10.0 + t*1.6 + float(i))*0.02*p.y*3.0;
-    float d = abs(p.x - x0 - w) - 0.008*(1.2-p.y);
-    col = mix(col, vec3(0.1,0.6,0.3), fillS(max(d, p.y - (0.55 + 0.1*h11(float(i)))))); }
-  float beat = pow(abs(sin(t*3.1416)), 4.0);
-  vec2 cp = p - vec2(uAspect*0.5, 0.33 + 0.02*beat);
-  cp.x += 0.04*sin(t*1.5708);
-  float body = sdBox(cp*vec2(1.0,1.6), vec2(0.07,0.02)) - 0.03;
-  float clawL = sdCircle(cp - vec2(-0.13, 0.08 + 0.05*sin(t*3.14)), 0.035);
-  float clawR = sdCircle(cp - vec2( 0.13, 0.08 - 0.05*sin(t*3.14)), 0.035);
-  float legs = 1.0;
-  for(int k=0;k<3;k++){ float lx = 0.05 + float(k)*0.025; legs = min(legs, min(sdBox(cp - vec2(-lx-0.04,-0.045), vec2(0.03,0.004)), sdBox(cp - vec2(lx+0.04,-0.045), vec2(0.03,0.004)))); }
-  vec3 crab = vec3(1.0,0.38,0.3);
-  col = mix(col, crab*0.8, fillS(legs));
-  col = mix(col, crab, fillS(min(body, min(clawL, clawR))));
-  col = mix(col, vec3(1.0), fillS(min(sdCircle(cp-vec2(-0.03,0.06),0.012), sdCircle(cp-vec2(0.03,0.06),0.012))));
-  col = mix(col, vec3(0.0), fillS(min(sdCircle(cp-vec2(-0.028,0.062),0.006), sdCircle(cp-vec2(0.032,0.062),0.006))));
-  for(int i=0;i<8;i++){ float fi = float(i); float y = fract(t*0.12 + h11(fi)) ; vec2 bp = p - vec2(h11(fi+3.0)*uAspect + 0.01*sin(t*2.0+fi), y);
-    col += vec3(0.7,1.0,1.0)*0.6*(1.0 - smoothstep(0.0, AA*2.0, abs(length(bp) - 0.012))); }
-  // rhythm lane
-  float lane = sdBox(p - vec2(uAspect*0.5, 0.08), vec2(uAspect*0.45, 0.04));
-  col = mix(col, vec3(0.02,0.05,0.1), fillS(lane)*0.75);
-  vec2 tp = p - vec2(0.18, 0.08);
-  col += vec3(1.0,0.9,0.4)*(0.4 + 0.6*beat)*(1.0 - smoothstep(0.0, AA*2.5, abs(length(tp) - 0.03)));
-  for(int k=0;k<5;k++){ float x = 0.18 + fract(-t*0.25 + float(k)*0.2)*1.05; vec2 ap = p - vec2(x, 0.08);
-    float ar = sdTri(ap, vec2(-0.02,0.0), vec2(0.015,0.022), vec2(0.015,-0.022));
-    col = mix(col, k%2==0 ? vec3(1.0,0.4,0.6) : vec3(0.4,1.0,0.9), fillS(ar)); }
+  // Bellpear at the edge of the rain, with a turning mill and a blue envelope.
+  vec2 uv = vec2(p.x/uAspect,p.y);
+  vec3 col = mix(vec3(.78,.92,.77), vec3(.04,.26,.72), uv.y);
+  col += vec3(.9,.6,.13)*fillS(length(p-vec2(1.09,.76))-.091);
+  float ridge = .48+.11*sin(uv.x*9.0)+.03*cos(uv.x*28.);
+  col = mix(col,vec3(.17,.48,.54),fillS(uv.y-ridge));
+  float hill = .28+.16*smoothstep(.38,.86,uv.x);
+  col = mix(col,vec3(.15,.49,.19),fillS(uv.y-hill));
+  if (uv.y<.29 && uv.y<hill-.02) col = vec3(.04,.41,.59)+.07*sin(uv.y*160.+uv.x*19.+t*2.);
+  vec2 m=p-vec2(.99,.64);
+  float tower=sdBox(m+vec2(.0,.11),vec2(.064-m.y*.13,.136));
+  col=mix(col,vec3(1.,.72,.4),fillS(tower));
+  col=mix(col,vec3(.75,.13,.09),fillS(sdTri(m,vec2(-.1,0.),vec2(.1,0.),vec2(.0,.117))));
+  float a=t*.76; vec2 blade=abs(mat2(cos(a),-sin(a),sin(a),cos(a))*m);
+  float sail=sdBox(vec2(max(blade.x,blade.y),min(blade.x,blade.y))-vec2(.097,0.),vec2(.088,.019));
+  col=mix(col,vec3(1.,.93,.66),fillS(sail));
+  col=mix(col,vec3(.27,.06,.02),fillS(length(m)-.028));
+  vec2 drip=fract((p+vec2(p.y*.24,t*.55))*vec2(15.,5.));
+  col += vec3(.28,.38,.44)*step(drip.x,.035)*step(drip.y,.22)*(1.-smoothstep(.05,.78,uv.x));
+  vec2 l=p-vec2(.40+.066*sin(t*.87),.46+.04*cos(t*2.));
+  l=mat2(.97,.24,-.24,.97)*l;
+  float edge=sdBox(l,vec2(.21,.135));
+  col=mix(col,vec3(.035,.11,.21),fillS(edge-.012));
+  vec3 paper=mix(vec3(.34,.72,1.),vec3(.9,.99,1.),smoothstep(-.015,.0,l.y+.02-abs(l.x)*.71));
+  paper=mix(paper,vec3(.025,.13,.27),fillS(abs(l.y+.02-abs(l.x)*.71)-.007));
+  col=mix(col,paper,fillS(edge));
+  col=mix(col,vec3(.97,.09,.05),fillS(length(l)-.037));
   return col;
 }`,
   kite: /* glsl */`

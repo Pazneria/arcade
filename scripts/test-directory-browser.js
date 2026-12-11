@@ -8,8 +8,8 @@ const {withDeadline,closeOwnedQA}=require('./arcade-qa-lifecycle');
 // --check-fixtures parses served test instrumentation without a browser or server.
 const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8').replace(/\r\n/g, '\n');
-const names = ['RaceGPT','OSRS Clone','Sword Guys','Ghost Signal','Night Courier','Rebound Relay'];
-const guidePaths = ['/racegpt/wiki/','/osrs-clone-codex/wiki/','/sword-guys/wiki/',null,null,'/rebound-relay/wiki/'];
+const names = ['RaceGPT','OSRS Clone','The Rain Post','Ghost Signal','Night Courier','Rebound Relay','Dead Circuit'];
+const guidePaths = ['/racegpt/wiki/','/osrs-clone-codex/wiki/','/the-rain-post/wiki/',null,null,'/rebound-relay/wiki/',null];
 const modes = ['no-webgl','no-webgl-mobile','renderer-failure','import-failure','normal','mobile','published'];
 function replaceOnce(source, needle, replacement, label) {
   assert(source.includes(needle),`Test instrumentation no longer matches ${label}`);
@@ -145,15 +145,16 @@ async function routeAll(context,localOrigin,mode,unexpected) {
 async function assertDirectory(page,failed,published=false) {
   assert(await page.locator('#mobile-fallback').isVisible());
   assert.deepEqual(await page.locator('.fallback-card h2').allTextContents(),names);
-  assert.equal(await page.locator('.fallback-card a').count(),8,'Four Play destinations and four confirmed Guides');
+  assert.equal(await page.locator('.fallback-card a').count(),9,'Five Play destinations and four confirmed Guides');
   for(const [index,name] of names.entries()) {
     const card=page.locator('.fallback-card').nth(index);
     if([3,4].includes(index)){assert.match(await card.innerText(),/Coming soon/);assert.equal(await card.locator('a').count(),0);continue;}
     const launch=card.getByRole('link',{name:`Launch ${name} (opens in new tab)`,exact:true});
+    if(index===6){assert.equal(new URL(await launch.getAttribute('href')).pathname,'/arcade/dead-circuit/');continue;}
     const guide=card.getByRole('link',{name:`Open ${name} guide (opens in new tab)`,exact:true});
     for(const link of [launch,guide]){assert.equal(await link.getAttribute('target'),'_blank');assert.equal(await link.getAttribute('rel'),'noopener');}
     assert.equal(new URL(await guide.getAttribute('href')).pathname,guidePaths[index]);
-    const expected=published?`https://pazneria.github.io/${['racegpt','osrs-clone','sword-guys',null,null,'rebound-relay'][index]}/`
+    const expected=published?`https://pazneria.github.io/${['racegpt','osrs-clone','the-rain-post',null,null,'rebound-relay'][index]}/`
       :index===0?'http://127.0.0.1:5178/':index===2?'http://127.0.0.1:5179/':`https://pazneria.github.io/${index===1?'osrs-clone':'rebound-relay'}/`;
     assert.equal(await launch.getAttribute('href'),expected);
   }
@@ -241,7 +242,7 @@ async function checkDirectoryFocusAndPopups(page,failed,published) {
   assert(await guide.evaluate(element=>element===document.activeElement),'Directory resize preserves focus');
   await assertPopup(page,guide);
   await assertPopup(page,page.getByRole('link',{name:'Launch Rebound Relay (opens in new tab)',exact:true}));
-  await assertPopup(page,page.getByRole('link',{name:'Launch Sword Guys (opens in new tab)',exact:true}));
+  await assertPopup(page,page.getByRole('link',{name:'Launch The Rain Post (opens in new tab)',exact:true}));
   await assertDirectory(page,failed,published);
 }
 async function checkKeyboardAndPicking(page) {
@@ -271,7 +272,7 @@ async function checkKeyboardAndPicking(page) {
   await page.waitForFunction(()=>window.arcadeTest.state.selected===0&&window.arcadeTest.state.mode==='inspect');
 }
 async function checkCabinetCatalog(page) {
-  assert.equal(await page.evaluate(()=>window.arcadeTest.controller.__test.anchors().filter(a=>a.kind==='game').length),6);
+  assert.equal(await page.evaluate(()=>window.arcadeTest.controller.__test.anchors().filter(a=>a.kind==='game').length),7);
   assert.deepEqual(await page.evaluate(()=>window.arcadeTest.controller.__test.anchors().filter(a=>a.kind==='home').map(a=>a.id)),['home-entrance','home-exit']);
   await page.evaluate(()=>window.arcadeTest.inspect(0));
   for(let index=0;index<6;index++) {

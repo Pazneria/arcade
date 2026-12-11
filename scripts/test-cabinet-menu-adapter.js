@@ -34,7 +34,7 @@ async function run(){
   const trustedBack={type:'click',isTrusted:true,button:0};hotspots.children.find(b=>b.dataset.action==='back').click(trustedBack);assert.equal(backs,1);assert.equal(backEvent,trustedBack,'Physical Back retains the actual gesture for optional look capture');
   display.update(.016,1200);assert(draws>0,'Adapter invokes the actual renderer without a browser');
   const launch=new URL(display.launchUrl('https://pazneria.github.io/racegpt/?from=arcade&autoplay=1',{trackId:'technical-bowl'}));assert.equal(launch.searchParams.get('track'),'technical-bowl');assert.equal(launch.searchParams.get('from'),'arcade');assert(!launch.searchParams.has('autoplay'));
-  display.mount({name:'Sword Guys'});assert.equal(native.hidden,false);assert.equal(canvas.hidden,true);assert.equal(hotspots.children.length,0);display.dispose();
+  display.mount({name:'The Rain Post'});assert.equal(native.hidden,false);assert.equal(canvas.hidden,true);assert.equal(hotspots.children.length,0);display.dispose();
   const {createApprovedCabinetArt,HOTSPOTS}=await import(url(fs.readFileSync(path.join(root,'assets/cabinet-menu/approved-art.js'),'utf8')));
   const art=createApprovedCabinetArt({loadImage:async src=>({src})});await art.ready;
   const approvedHotspots=new Node();let approvedStarts=0;

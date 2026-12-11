@@ -5,7 +5,7 @@ const {instrumentApp,instrumentController,ready,checkFixtureSyntax,playControl,g
 const {withDeadline,closeOwnedQA}=require('./arcade-qa-lifecycle');
 const {descendants,alive}=require('./test-arcade-rendered');
 const root=path.resolve(__dirname,'..'),site='https://pazneria.github.io';
-const games=[[0,'racegpt'],[1,'osrs-clone'],[2,'sword-guys'],[5,'rebound-relay']];
+const games=[[0,'racegpt'],[1,'osrs-clone'],[2,'the-rain-post'],[5,'rebound-relay']];
 const read=file=>fs.readFileSync(path.join(root,file),'utf8').replace(/\r\n/g,'\n');
 function controllerFixture(){return instrumentController(read('assets/arcade-controller.js')).replace('  const __test={','  const __test={\n    exits(){return world.exits.snapshot();},');}
 const stub='<!doctype html><html><body><h1>Home fixture</h1></body></html>';

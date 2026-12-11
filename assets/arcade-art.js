@@ -12,7 +12,7 @@ const MONO = 'Consolas, "Courier New", monospace';
 const signatures = {
   'RACEGPT': {lines:['RACEGPT'], face:SANS, italic:true, ink:'#fff1c9', accent:'#ff983d', field:'#29121e', motif:'speed'},
   'OSRS CLONE': {lines:['OSRS','CLONE'], face:SERIF, ink:'#ffe7a0', accent:'#bc84ee', field:'#170f2b', motif:'diamond'},
-  'SWORD GUYS': {lines:['SWORD','GUYS'], face:SERIF, ink:'#ecfff5', accent:'#59dcc9', field:'#092b38', motif:'blade'},
+  'THE RAIN POST': {lines:['THE RAIN','POST'], face:SERIF, ink:'#fff6d6', accent:'#ffc65e', field:'#0e2743', motif:'mail'},
   'GHOST SIGNAL': {lines:['GHOST','SIGNAL'], face:MONO, ink:'#fff0e4', accent:'#ff91b0', field:'#241126', motif:'signal'},
   'NIGHT COURIER': {lines:['NIGHT','COURIER'], face:SANS, italic:true, ink:'#f6ecff', accent:'#72d9ed', field:'#171329', motif:'route'},
   'REBOUND RELAY': {lines:['REBOUND','RELAY'], face:SANS, ink:'#fff1be', accent:'#6de1ea', field:'#091c3c', motif:'relay'},
@@ -42,9 +42,10 @@ function emblem(g, motif, x, y, size, ink) {
   g.beginPath();
   if (motif === 'speed') {
     for (let i=0;i<3;i++) { g.moveTo(-1+i*.12,-.45+i*.45);g.lineTo(.7+i*.12,-.45+i*.45); }
-  } else if (motif === 'blade') {
-    g.moveTo(0,-1);g.lineTo(.15,.25);g.lineTo(0,.45);g.lineTo(-.15,.25);g.closePath();
-    g.moveTo(-.45,.45);g.lineTo(.45,.45);g.moveTo(0,.45);g.lineTo(0,.9);
+  } else if (motif === 'mail') {
+    g.rect(-1,-.66,2,1.32);
+    g.moveTo(-1,-.66);g.lineTo(0,.12);g.lineTo(1,-.66);
+    g.moveTo(-1,.66);g.lineTo(-.28,-.09);g.moveTo(1,.66);g.lineTo(.28,-.09);
   } else if (motif === 'signal') {
     for(let i=0;i<3;i++) {g.moveTo(-.75+i*.75,.65);g.lineTo(-.75+i*.75,-.15-i*.3);}
     g.moveTo(-1,.9);g.lineTo(1,.9);
@@ -72,9 +73,9 @@ function fieldMotif(g, s, W) {
     } else if(s.motif==='diamond') {
       g.translate(93,125);g.rotate(Math.PI/4);g.strokeRect(-56,-56,112,112);g.strokeRect(-44,-44,88,88);
       g.beginPath();g.moveTo(-65,0);g.lineTo(65,0);g.moveTo(0,-65);g.lineTo(0,65);g.stroke();
-    } else if(s.motif==='blade') {
+    } else if(s.motif==='mail') {
       for(let i=0;i<3;i++){g.beginPath();g.moveTo(25,192+i*11);g.bezierCurveTo(77,161+i*11,125,211+i*11,185,182+i*11);g.stroke();}
-      g.beginPath();g.moveTo(34,35);g.lineTo(123,144);g.lineTo(119,125);g.moveTo(90,116);g.lineTo(111,100);g.stroke();
+      for(let i=0;i<7;i++){g.beginPath();g.moveTo(40+i*21,40+i%3*16);g.lineTo(29+i*21,69+i%3*16);g.stroke();}
     } else if(s.motif==='signal') {
       g.beginPath();g.moveTo(25,190);g.lineTo(63,190);g.lineTo(76,150);g.lineTo(91,213);g.lineTo(109,175);g.lineTo(122,190);g.lineTo(188,190);g.stroke();
       for(let i=0;i<4;i++)g.fillRect(27+i*23,38,12,2);
