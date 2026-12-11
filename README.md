@@ -1,6 +1,6 @@
 # Jordan's Arcade
 
-The production hub is https://pazneria.github.io/arcade/. Games remain in their own repositories; this repository owns the entrance, catalog and navigation.
+The production hub is https://pazneria.github.io/arcade/. The arcade owns the entrance, catalog and navigation. The Rain Post is served by the main site.
 
 This separate production derivative adapts the completed **Claude12 / Starlite Arcade** scene. The original benchmark source remains untouched in [Pazneria/lab at 17170c4](https://github.com/Pazneria/lab/tree/17170c4f6210f2a93245e6a6cb94adcb1c6c0335/walkable-3d/entries/starlite-arcade-claude). [assets/arcade-source.json](assets/arcade-source.json) records the source SHA256 hashes, pinned repository commit, archive hash and exact locally packaged Three.js r169 dependency/license. The original configuration is recorded as “Claude (manual); exact version/effort unknown.” No original performance claim is adopted as measured evidence.
 
@@ -12,12 +12,12 @@ The source room spans x=-3.6…3.6 and z=-11…0 metres; its token/prize alcove 
 | --- | --- | --- | --- | --- |
 | 0 | RaceGPT | Left Volt-Tek at z=-3.65 | [/racegpt/](https://pazneria.github.io/racegpt/) | [/racegpt/wiki/](https://pazneria.github.io/racegpt/wiki/) |
 | 1 | OSRS Clone | Left Volt-Tek at z=-4.92 | [/osrs-clone/](https://pazneria.github.io/osrs-clone/) | [/osrs-clone-codex/wiki/](https://pazneria.github.io/osrs-clone-codex/wiki/) |
-| 2 | Sword Guys | Right Wavecrest at z=-6.10 | [/sword-guys/](https://pazneria.github.io/sword-guys/) | [/sword-guys/wiki/](https://pazneria.github.io/sword-guys/wiki/) |
+| 2 | The Rain Post | Right Wavecrest at z=-6.10 | [/the-rain-post/](https://pazneria.github.io/the-rain-post/) | [/the-rain-post/wiki/](https://pazneria.github.io/the-rain-post/wiki/) |
 | 3 | Ghost Signal | Right Wavecrest at z=-7.55 | Coming soon | — |
 | 4 | Night Courier | Added left Volt-Tek at z=-6.19 | Coming soon | — |
 | 5 | Rebound Relay | Feature cabinet at z=-9.25 | [/rebound-relay/](https://pazneria.github.io/rebound-relay/) | [/rebound-relay/wiki/](https://pazneria.github.io/rebound-relay/wiki/) |
 
-The original six-entry order stays stable for `arcade:return-state:v1`. Local development retains RaceGPT at port 5178 and Sword Guys at port 5179. OSRS guide links retain `from=arcade` and `return=<arcade URL>` through the existing Codex link contract. Game progress storage belongs to each game and is untouched. Home `/`, Lab `/lab/lab-space/` and Library `/library/` match the published homepage navigation checked during integration.
+The original six-entry order stays stable for `arcade:return-state:v1`. Local development retains RaceGPT at port 5178 and The Rain Post at port 5179. Serve the hub’s the-rain-post directory there for a local cabinet session. OSRS guide links retain `from=arcade` and `return=<arcade URL>` through the existing Codex link contract. Game progress storage belongs to each game and is untouched. Home `/`, Lab `/lab/lab-space/` and Library `/library/` match the published homepage navigation checked during integration.
 
 ## Controls and accessibility
 

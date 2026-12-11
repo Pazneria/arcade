@@ -25,7 +25,7 @@ class Surface {
   first.contentWindow.emit('keydown',{...escape,repeat:true});assert.equal(escapes,0);
   first.contentWindow.emit('keydown',escape);assert.equal(escapes,1);assert.equal(prevented,2);assert.equal(stopped,2);assert.equal(host.children.length,0);assert.equal(first.contentWindow.count,0);assert.equal(first.count,0);assert.equal(first.src,'about:blank');
   game.stop();assert.equal(game.active,false);
-  game.start({name:'Sword Guys',url:'http://localhost:5179/'});const second=created[1];
+  game.start({name:'The Rain Post',url:'http://localhost:5179/'});const second=created[1];
   Object.defineProperty(second,'contentWindow',{get(){throw Error('Cross origin');}});assert.doesNotThrow(()=>second.emit('load'));
   game.start({name:'OSRS Clone',url:'https://pazneria.github.io/osrs-clone/'});assert.equal(host.children.length,1,'Switching games removes the old document');assert.equal(second.src,'about:blank');
   game.stop();assert.equal(host.children.length,0);assert(created.every(frame=>frame.count===0));
@@ -45,9 +45,9 @@ class Surface {
   assert.equal(recovery.phase,'opening');assert.equal(timers.size,1);assert.equal([...timers.values()][0].ms,10000,'Recovery threshold is bounded; not a fake progress clock');
   const firstWait=[...timers.values()][0].fn;timers.clear();firstWait();assert.equal(recovery.phase,'delayed');assert.equal(host.children.length,1,'A slow opening can keep waiting without restarting');
   slow.emit('load');assert.equal(recovery.phase,'loaded');assert.equal(timers.size,0);
-  recovery.start({name:'Error game',url:'https://pazneria.github.io/sword-guys/'});const broken=created.at(-1),oldWait=[...timers.values()][0].fn;
+  recovery.start({name:'Error game',url:'https://pazneria.github.io/the-rain-post/'});const broken=created.at(-1),oldWait=[...timers.values()][0].fn;
   broken.emit('error');assert.equal(recovery.phase,'error');assert.equal(timers.size,0);
-  recovery.start({name:'Retried game',url:'https://pazneria.github.io/sword-guys/'});const retried=created.at(-1);assert.equal(broken.src,'about:blank');assert.equal(broken.count,0);assert.equal(host.children.length,1);
+  recovery.start({name:'Retried game',url:'https://pazneria.github.io/the-rain-post/'});const retried=created.at(-1);assert.equal(broken.src,'about:blank');assert.equal(broken.count,0);assert.equal(host.children.length,1);
   oldWait();assert.equal(recovery.phase,'opening','An old timeout cannot change a replacement frame');assert.equal(timers.size,1);
   retried.emit('load');assert.equal(recovery.phase,'loaded');assert.equal(timers.size,0);recovery.stop();assert.equal(recovery.phase,'idle');assert.equal(host.children.length,0);
   assert.deepEqual(states,['opening','delayed','loaded','idle','opening','error','idle','opening','loaded','idle']);

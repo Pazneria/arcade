@@ -51,7 +51,7 @@ async function run(){
   const original=fs.readFileSync(process.env.ARCADE_APP_SOURCE||path.join(root,'assets/arcade-app.js'),'utf8');
   const source=original.replace(/^import .*;\s*$/gm,'')
     .replace("import('./vendor/three.module.js')",'__loadEngine()')
-    .replace("import('./arcade-scene.js')",'Promise.resolve({createArcadeScene:__createScene})')
+    .replace("import('./arcade-scene.js?v=rain-post-1')",'Promise.resolve({createArcadeScene:__createScene})')
     .replace("import('./arcade-controller.js')",'Promise.resolve({createArcadeController:__createController})')+
     '\nwindow.testApp={initialize,navigate,dispose,openDirectory,showHelp,startExplore,inspect,playCabinet,returnToScene,get state(){return {mode,failed,pending:!!pending,hasController:!!controller,controllerActive:!!controller?.active,selected,playing:cabinetGame.active};}};';
   function harness({failure=null,holdEngine=false,reduced=false,handoff=false}={}){
@@ -84,7 +84,7 @@ async function run(){
     }
     const engine={WebGLRenderer:Renderer};
     const context={window:win,document:doc,location,sessionStorage:storage,innerWidth:1280,matchMedia:()=>({matches:false}),console:{warn(){}},
-      buildArcadeCatalog:catalog.buildArcadeCatalog,...navigation,
+      createDeadCircuitWindow:()=>({active:false}),buildArcadeCatalog:catalog.buildArcadeCatalog,...navigation,
       createCabinetGame:options=>createCabinetGame({...options,document:doc},q.options),placeCabinetScreen,createCabinetSession,screenProjection,...interaction,
       createCabinetMenu:()=>({enabled:false,mount(){},update(){},dispose(){},cancel(){},focus(){},ready(){},error(){}}),createTokenEntry:()=>{throw Error('Fixture has no token geometry');},
       createApprovedCabinetArt:()=>({ready:failure==='art'?Promise.reject(Error('Missing approved artwork')):Promise.resolve()}),
@@ -122,9 +122,9 @@ async function run(){
   {
     const h=harness();await h.ready();assert.equal(h.navigationObservers.size,1);h.get('site-nav').rect={bottom:164};h.navigationObservers.forEach(observer=>observer.callback());assert.equal(h.doc.documentElement.style['--site-nav-bottom'],'164px');
     h.app.openDirectory();assert.deepEqual(h.stats.scroll,[0,0]);assert.equal(h.doc.activeElement,h.get('directory-title'));
-    const cards=h.get('fallback-grid').children;assert.equal(cards.length,6);const view=cards[2].children[2].children[0];assert.equal(view.hidden,false);assert.equal(view.attrs.get('aria-label'),'View Sword Guys cabinet');
+    const cards=h.get('fallback-grid').children;assert.equal(cards.length,7);const view=cards[2].children[2].children[0];assert.equal(view.hidden,false);assert.equal(view.attrs.get('aria-label'),'View The Rain Post cabinet');
     view.emit('click');assert.equal(h.app.state.mode,'inspect');assert.equal(h.app.state.selected,2);assert.equal(h.doc.activeElement,h.get('cabinet-play'));assert.equal(h.stats.navigations.length,0,'Directory selection stays in the host');
-    const launch=cards[2].children[2].children[1];assert.equal(launch.target,'_blank');assert.equal(launch.rel,'noopener');assert.equal(launch.href,'https://pazneria.github.io/sword-guys/');
+    const launch=cards[2].children[2].children[1];assert.equal(launch.target,'_blank');assert.equal(launch.rel,'noopener');assert.equal(launch.href,'https://pazneria.github.io/the-rain-post/');
     h.win.emit('pagehide');assert.equal(h.navigationObservers.size,0);h.win.emit('pageshow',{persisted:true});await h.ready();assert.equal(h.navigationObservers.size,1,'Back restores one observer');await h.app.navigate('/');assert.equal(h.navigationObservers.size,0);
   }
   {

@@ -6,7 +6,7 @@ const root=path.resolve(__dirname,'..');
 const moduleUrl=source=>'data:text/javascript;base64,'+Buffer.from(source).toString('base64');
 const load=file=>{
   let source=fs.readFileSync(path.join(root,file),'utf8');
-  if(file==='assets/arcade-scene.js')for(const dependency of ['arcade-art.js','arcade-exits.js'])source=source.replace("'./"+dependency+"'",JSON.stringify(moduleUrl(fs.readFileSync(path.join(root,'assets',dependency),'utf8'))));
+  if(file==='assets/arcade-scene.js')for(const dependency of ['arcade-art.js','arcade-exits.js'])source=source.replace("?v=rain-post-1","").replace("'./"+dependency+"'",JSON.stringify(moduleUrl(fs.readFileSync(path.join(root,'assets',dependency),'utf8'))));
   return import(moduleUrl(source));
 };
 
@@ -39,8 +39,8 @@ function canvas() {
   const {createArcadeScene}=await load('assets/arcade-scene.js');
   const world=createArcadeScene(fakeThree,fakeRenderer,games);
   assert.equal(world.camera.fov,70);assert.equal(world.camera.near,.03);assert.equal(world.camera.far,40);
-  assert.equal(world.anchors.length,8,'Six catalog anchors and two Home doors');
-  assert.deepEqual(world.anchors.filter(a=>a.kind==='game').map(a=>a.gameIndex),[0,1,2,3,4,5]);
+  assert.equal(world.anchors.length,9,'Seven catalog anchors and two Home doors');
+  assert.deepEqual(world.anchors.filter(a=>a.kind==='game').map(a=>a.gameIndex),[0,1,2,3,4,5,6]);
   for(const anchor of world.anchors.filter(a=>a.kind==='game')) {
     assert(anchor.screen,'Every actual cabinet supplies its screen surface');
     assert(anchor.interactionBounds?.isBox3&&!anchor.interactionBounds.isEmpty(),'Every cabinet retains its complete interaction envelope before static merge');

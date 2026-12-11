@@ -53,12 +53,12 @@ export function buildArcadeCatalog(location, codexLinks = null) {
       thumbnail: './assets/cabinet-screens/osrs-clone-title.webp',
     },
     {
-      id: 'sword-guys',
-      name: 'Sword Guys',
-      description: 'Team up with your blade-slinging crew to carve through waves of neon rivals and claim the arena.',
-      url: resolveGameUrl(5179, '/sword-guys/'),
-      guideUrl: `${publishedSiteOrigin}/sword-guys/wiki/`,
-      thumbnail: './assets/cabinet-screens/sword-guys-title.webp',
+      id: 'the-rain-post',
+      name: 'The Rain Post',
+      description: 'An envelope full of dust sends Pip after the missing rain. Lead a party of four in turn-based battles. Tab opens the menu, X goes back.',
+      url: resolveGameUrl(5179, '/the-rain-post/'),
+      guideUrl: `${publishedSiteOrigin}/the-rain-post/wiki/`,
+      thumbnail: './assets/cabinet-screens/the-rain-post-title.webp',
     },
     {
       id: 'ghost-signal',
